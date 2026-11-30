@@ -1,93 +1,93 @@
 /* =====================================================================
-   Produto escalar · Problema 11 — dois pontos a um terço dos lados (Itália, Esame di Stato 2025, quesito 1)
-   A(0, 5,5), B(−4, 0) fixos; arrasta-se C. B' = A + ⅓AB, C' = A + ⅓AC, M = ponto médio de [BC].
-   Íman quando MB' = MC' (C roda em torno de A até AC = AB).
-   Solução com u = AB, v = AC: MB' = −⅙u − ½v, MC' = −½u − ⅙v,  MC'² − MB'² = (2/9)(‖u‖² − ‖v‖²).
+   Produto escalar · Problema 11 — a tangente que corta o cateto ao meio (Itália, Esame di Maturità 2026, suplementar, q. 1)
+   Unidade = metade de BC: B(0, 0), C(2, 0), A(0, a); arrasta-se A no eixo Oy (a entre 0,8 e 3,6).
+   Circunferência de diâmetro [BC]: centro M(1, 0), raio 1. D = A + t·AC com BD ⊥ AC ⇒ t = a²/(a² + 4),
+   D = (2a², 4a)/(a² + 4); MD = (a² − 4, 4a)/(a² + 4); E(0, e) com ED · MD = 0 ⇒ e = a/2: AE/BE = 1.
    ===================================================================== */
 SKETCHES['pe-p11'] = function (p, controlos) {
-	const T = PLANO(p, { O: { x: 285, y: 470 }, K: 46 });
-	const C = T.COR, A = [0, 5.5], B = [-4, 0];
-	const AB = Math.hypot(B[0] - A[0], B[1] - A[1]);
-	const st = { C: [5, 0.8], alvo: null };
-	let cxVet, cxSol;
-
-	const igualar = c => { const d = [c[0] - A[0], c[1] - A[1]], n = Math.hypot(...d); return [A[0] + AB * d[0] / n, A[1] + AB * d[1] / n]; };
+	const T = PLANO(p, { O: { x: 120, y: 468 }, K: 118 });
+	const C = T.COR, B = [0, 0], Cc = [2, 0], M = [1, 0];
+	const st = { a: 2.6 };
+	let cxRef, cxSol;
 
 	p.setup = function () {
 		const cv = p.createCanvas(T.W, T.H).elt;
 		p.textFont('Source Sans Pro');
 		T.arrastar(cv, [{
-			perto: (x, y) => T.perto(st.C, x, y),
-			inicio: () => { st.alvo = null; },
-			mover: (x, y) => {
-				let c = [p.constrain(x, 0.6, 5.8), p.constrain(y, -1.6, 4.6)];
-				if (Math.abs(dist(c) - AB) < 0.1) c = igualar(c);      // íman: AC = AB (e MB' = MC')
-				st.C = c;
-			}
+			perto: (x, y) => T.perto([0, st.a], x, y),
+			mover: (x, y) => { let a = p.constrain(y, 0.8, 3.6); if (Math.abs(a - 2) < 0.04) a = 2; st.a = a; },
+			cursor: 'ns-resize'
 		}]);
-		p.createSpan('Arrasta o ponto C ·').parent(controlos).addClass('dica-arrastar');
-		UT.botao(p, controlos, "MB' = MC'", () => { st.alvo = igualar(st.C); }, 'atalho');
+		p.createSpan('Arrasta o ponto A ·').parent(controlos).addClass('dica-arrastar');
+		UT.botao(p, controlos, 'Início', () => { st.a = 2.6; }, 'atalho');
 		UT.quebra(p, controlos);
-		cxVet = UT.caixa(p, controlos, 'Vetores u e v', false);
+		cxRef = UT.caixa(p, controlos, 'Referencial', false);
 		cxSol = UT.caixa(p, controlos, 'Mostrar a solução', false);
-		cxSol.changed(() => { if (cxSol.checked()) cxVet.checked(true); });
+		cxSol.changed(() => { if (cxSol.checked()) cxRef.checked(true); });
 	};
-	const dist = c => Math.hypot(c[0] - A[0], c[1] - A[1]);
-	const lerp = (a, b, t) => [a[0] + t * (b[0] - a[0]), a[1] + t * (b[1] - a[1])];
 
 	p.draw = function () {
-		if (st.alvo) {
-			let a, b, o1, o2;
-			[a, o1] = T.suave(st.C[0], st.alvo[0], p.deltaTime); [b, o2] = T.suave(st.C[1], st.alvo[1], p.deltaTime);
-			st.C = [a, b]; if (o1 && o2) { st.C = st.alvo; st.alvo = null; }
-		}
-		const Cc = st.C, sol = cxSol.checked();
-		const B1 = lerp(A, B, 1 / 3), C1 = lerp(A, Cc, 1 / 3), M = lerp(B, Cc, 0.5);
-		const mb = Math.hypot(B1[0] - M[0], B1[1] - M[1]), mc = Math.hypot(C1[0] - M[0], C1[1] - M[1]);
-		const ac = dist(Cc), igual = Math.abs(ac - AB) < 1e-6;
+		const a = st.a, sol = cxSol.checked(), q = a * a + 4;
+		const A = [0, a], D = [2 * a * a / q, 4 * a / q], E = [0, a / 2];
+		const ae = a - E[1], be = E[1];
 		p.background(255);
 
-		p.fill(...C.fig, 18); p.stroke(...C.texto); p.strokeWeight(2.2); p.strokeJoin(p.ROUND);
+		if (cxRef.checked()) {
+			T.grelha(-0.7, 3.6, -1.05, 3.95, true, false);
+			T.rot('x', T.X(3.5), T.Y(0) + 16, C.eixo, 18, p.RIGHT, p.ITALIC); T.rot('y', T.X(0) + 12, T.Y(3.85), C.eixo, 18, p.LEFT, p.ITALIC);
+			for (const i of [1, 2, 3]) T.rot(String(i), T.X(i), T.Y(0) + 16, C.cinza, 15, p.CENTER, p.NORMAL);
+			for (const j of [1, 2, 3]) T.rot(String(j), T.X(0) - 12, T.Y(j), C.cinza, 15, p.RIGHT, p.NORMAL);
+		}
+		// circunferência de diâmetro [BC]
+		p.noFill(); p.stroke(...C.u); p.strokeWeight(2.2); p.circle(T.X(1), T.Y(0), 2 * T.K);
+		// triângulo
+		p.fill(...C.fig, 22); p.stroke(...C.texto); p.strokeWeight(2.4); p.strokeJoin(p.ROUND);
 		p.triangle(...T.S(A), ...T.S(B), ...T.S(Cc));
-		if (cxVet.checked()) {
-			T.seta(A, B, C.u, 3.6); T.seta(A, Cc, C.v, 3.6);
-			const sb = T.S(lerp(A, B, 0.62)), sc = T.S(lerp(A, Cc, 0.62));
-			T.nomeVetor('u', sb[0] - 22, sb[1] - 8, C.u, 22); T.nomeVetor('v', sc[0] + 22, sc[1] - 8, C.v, 22);
+		T.reto(B, Cc, A, C.texto, 14);
+		// tangente em D
+		const d = [D[0] - E[0], D[1] - E[1]], nd = Math.hypot(...d);
+		T.seg([E[0] - 0.9 * d[0] / nd, E[1] - 0.9 * d[1] / nd], [D[0] + 1.3 * d[0] / nd, D[1] + 1.3 * d[1] / nd], C.reta, 2.6);
+		T.seg(M, D, C.soma, 2, [6, 5]);
+		T.reto(D, M, E, C.zero, 12);
+		if (sol) {
+			T.seg(B, D, C.v, 1.8, [6, 5]);
+			T.reto(D, B, A, C.zero, 11);
+			T.seta(M, D, C.soma, 3.2);
+			T.seta(E, D, C.reta, 3.2);
+			const sm = T.S([(M[0] + D[0]) / 2, (M[1] + D[1]) / 2]);
+			T.nomeVetor('MD', sm[0] + 26, sm[1] + 8, C.soma, 19);
 		}
-		T.seg(M, B1, C.soma, 3); T.seg(M, C1, C.reta, 3);
-		if (igual) {                                                  // marcas AB = AC e MB' = MC'
-			[[A, B], [A, Cc]].forEach(([u, v]) => {
-				const m = T.S(lerp(u, v, 0.82)), d = [T.X(v[0]) - T.X(u[0]), T.Y(v[1]) - T.Y(u[1])], n = Math.hypot(...d);
-				p.stroke(...C.pos); p.strokeWeight(2.4); p.line(m[0] - 7 * d[1] / n, m[1] + 7 * d[0] / n, m[0] + 7 * d[1] / n, m[1] - 7 * d[0] / n);
-			});
-		}
-		T.ponto(A, 'A', 0, -22);
-		T.ponto(B, 'B', -12, 14);
-		T.ponto(B1, "B'", -12, -6, C.soma, false, 21);
-		T.ponto(C1, "C'", 12, -6, C.reta, false, 21);
-		T.ponto(M, 'M', 0, 22, C.texto, false, 21);
-		T.ponto(Cc, 'C', 12, 14, C.texto, true);
+		// marcas AE = EB
+		for (const yy of [a * 0.75, a * 0.25]) { p.stroke(...C.pos); p.strokeWeight(2.4); p.line(T.X(0) - 8, T.Y(yy), T.X(0) + 8, T.Y(yy)); }
+
+		T.ponto(B, 'B', -12, 16);
+		T.ponto(Cc, 'C', 12, 16);
+		T.ponto(M, 'M', 0, 20, C.u, false, 20);
+		T.ponto(D, 'D', 12, -14);
+		T.ponto(E, 'E', -14, 0, C.reta);
+		T.ponto(A, 'A', -14, 0, C.texto, true);
 
 		// leitura
-		const x0 = 572;
+		const x0 = 560;
 		T.painel(x0 - 14, 12, T.W - x0 + 2, 116);
-		T.linha([["MB' ≈ " + UT.fmt(mb, 2), C.soma, p.BOLD], ["     MC' ≈ " + UT.fmt(mc, 2), C.reta, p.BOLD]], x0, 38);
-		T.linha([['AB ≈ ' + UT.fmt(AB, 2), null], ['     AC ≈ ' + UT.fmt(ac, 2), igual ? C.pos : C.texto, igual ? p.BOLD : p.NORMAL]], x0, 72);
-		T.linha(igual ? [["MB' = MC'  e  AB = AC ✓", C.pos, p.BOLD]] : [["MB' ≠ MC'", C.cinza]], x0, 106);
+		T.linha([['AE ≈ ' + UT.fmt(ae, 2), null], ['     BE ≈ ' + UT.fmt(be, 2), null]], x0, 38);
+		T.linha([['AE / BE = ', null], [UT.fmt(ae / be, 2), C.pos, p.BOLD]], x0, 72);
+		T.linha([['para qualquer posição de A', C.cinza]], x0, 106, 19);
 
 		if (!sol) return;
-		const u2 = AB * AB, v2 = ac * ac;
 		T.painel(x0 - 14, 144, T.W - x0 + 2, 444);
 		let y = 170;
 		const L1 = (pecas, tam = 19, dy = 33) => { T.linha(pecas, x0, y, tam); y += dy; };
-		const nu = (k = '') => [[k + '‖', null], T.V('u', C.u), ['‖²', null]], nv = () => [['‖', null], T.V('v', C.v), ['‖²', null]];
-		L1([T.V('u', C.u), [' = ', null], T.V('AB'), [',  ', null], T.V('v', C.v), [' = ', null], T.V('AC'), [',  ', null], T.V('AM'), [' = ½(', null], T.V('u', C.u), [' + ', null], T.V('v', C.v), [')', null]], 18, 38);
-		L1([T.V("MB'", C.soma), [' = ⅓', null], T.V('u', C.u), [' − ', null], T.V('AM'), [' = −⅙', null], T.V('u', C.u), [' − ½', null], T.V('v', C.v)]);
-		L1([T.V("MC'", C.reta), [' = ⅓', null], T.V('v', C.v), [' − ', null], T.V('AM'), [' = −½', null], T.V('u', C.u), [' − ⅙', null], T.V('v', C.v)], 19, 40);
-		L1([["MB'² = ", C.soma], ...nu('1/36'), [' + ', null], T.V('u', C.u), ['·', null], T.V('v', C.v), ['/6 + ¼', null], ...nv()]);
-		L1([["MC'² = ", C.reta], ...nu('¼'), [' + ', null], T.V('u', C.u), ['·', null], T.V('v', C.v), ['/6 + (1/36)', null], ...nv()], 19, 40);
-		L1([["MC'² − MB'² = (2/9)(", null], ...nu(), [' − ', null], ...nv(), [')', null]]);
-		L1([['agora: (2/9)(' + UT.fmt(u2, 1) + ' − ' + UT.fmt(v2, 1) + ') ≈ ' + UT.fmt(2 / 9 * (u2 - v2), 2), C.cinza]], 17, 42);
-		L1([["MB' = MC' ⇒ ", null], ['‖', null], T.V('u', C.u), ['‖ = ‖', null], T.V('v', C.v), ['‖ ⇒ ', null], ['AB = AC', C.pos, p.BOLD]], 21);
+		L1([['B(0, 0), C(2, 0), A(0, a), M(1, 0)', null]], 19, 38);
+		L1([['D = A + t', null], T.V('AC'), [',  ', null], T.V('AC'), [' = (2, −a)', null]]);
+		L1([['BD ⊥ AC (D na circunferência):', null]]);
+		L1([T.V('BD', C.v), [' · ', null], T.V('AC'), [' = (2t, a − at) · (2, −a) = 0', null]], 18);
+		L1([['⇔ 4t − a² + a²t = 0 ⇔ t = a²/(a² + 4)', null]]);
+		L1([['D = (2a², 4a)/(a² + 4)', null, p.BOLD]], 19, 38);
+		L1([T.V('MD', C.soma), [' = (a² − 4, 4a)/(a² + 4)', null]]);
+		L1([['E(0, e):  ', null], T.V('ED', C.reta), [' · ', null], T.V('MD', C.soma), [' = 0  (tangente ⊥ raio)', null]], 18);
+		L1([['⇔ 2a²(a² − 4) + 16a² = 4ae(a² + 4)', null]], 18);
+		L1([['⇔ 2a² = 4ae ⇔ e = a/2', null]], 19, 38);
+		L1([['E é o ponto médio de [AB]: ', null], ['AE/BE = 1', C.pos, p.BOLD]], 20);
 	};
 };
