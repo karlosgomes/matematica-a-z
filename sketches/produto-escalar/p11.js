@@ -106,19 +106,21 @@ SKETCHES['pe-p11'] = function (p, controlos) {
 		}
 		if (!sol) return;
 		T.painel(x0 - 14, 144, T.W - x0 + 2, 444);
-		let y = 170;
-		const L1 = (pecas, tam = 19, dy = 33) => { T.linha(pecas, x0, y, tam); y += dy; };
-		L1([['B(0, 0), C(2, 0), A(0, a), M(1, 0)', null]], 19, 38);
+		let y = 166;
+		const L1 = (pecas, tam = 19, dy = 30) => { T.linha(pecas, x0, y, tam); y += dy; };
+		L1([['B(0, 0), C(2, 0), A(0, a), M(1, 0)', null]], 19, 34);
 		L1([['D = A + t', null], T.V('AC'), [',  ', null], T.V('AC'), [' = (2, −a)', null]]);
 		L1([['BD ⊥ AC (D na circunferência):', null]]);
 		L1([T.V('BD', C.v), [' · ', null], T.V('AC'), [' = (2t, a − at) · (2, −a) = 0', null]], 18);
 		L1([['⇔ 4t − a² + a²t = 0 ⇔ t = a²/(a² + 4)', null]]);
-		L1([['D = (2a², 4a)/(a² + 4)', null, p.BOLD]], 19, 38);
+		L1([['D = (2a², 4a)/(a² + 4)', null, p.BOLD]], 19, 34);
 		L1([T.V('MD', C.soma), [' = (a² − 4, 4a)/(a² + 4)', null]]);
-		L1([['E(0, e):  ', null], T.V('ED', C.reta), [' · ', null], T.V('MD', C.soma), [' = 0  (tangente ⊥ raio)', null]], 18);
+		L1([['E(0, e):  ', null], T.V('ED', C.reta), [' = (2a², 4a − e(a² + 4))/(a² + 4)', null]], 17);
+		L1([T.V('ED', C.reta), [' · ', null], T.V('MD', C.soma), [' = 0  (tangente ⊥ raio)', null]], 18);
+		L1([['⇔ 2a²(a² − 4) + 4a(4a − e(a² + 4)) = 0', null]], 17);
 		L1([['⇔ 2a²(a² − 4) + 16a² = 4ae(a² + 4)', null]], 18);
 		L1([['⇔ 2a²(a² + 4) = 4ae(a² + 4)', null]], 18);
-		L1([['⇔ 2a² = 4ae  (a² + 4 ≠ 0) ⇔ e = a/2', null]], 19, 38);
+		L1([['⇔ 2a² = 4ae  (a² + 4 ≠ 0) ⇔ e = a/2', null]], 19, 34);
 		L1([['E é o ponto médio de [AB]: ', null], ['AE/BE = 1', C.pos, p.BOLD]], 20);
 	};
 };
