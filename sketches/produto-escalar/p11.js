@@ -3,12 +3,13 @@
    Unidade = metade de BC: B(0, 0), C(2, 0), A(0, a); arrasta-se A no eixo Oy (a entre 0,8 e 3,6).
    Circunferência de diâmetro [BC]: centro M(1, 0), raio 1. D = A + t·AC com BD ⊥ AC ⇒ t = a²/(a² + 4),
    D = (2a², 4a)/(a² + 4); MD = (a² − 4, 4a)/(a² + 4); E(0, e) com ED · MD = 0 ⇒ e = a/2: AE/BE = 1.
+   «Solução sem coordenadas» (2026-12-01, pedido do utilizador): EB = ED (tangentes de E), BD ⊥ AC, ângulos ⇒ EA = ED.
    ===================================================================== */
 SKETCHES['pe-p11'] = function (p, controlos) {
 	const T = PLANO(p, { O: { x: 120, y: 468 }, K: 118 });
 	const C = T.COR, B = [0, 0], Cc = [2, 0], M = [1, 0];
 	const st = { a: 2.6 };
-	let cxRef, cxSol;
+	let cxRef, cxSol, cxGeo;
 
 	p.setup = function () {
 		const cv = p.createCanvas(T.W, T.H).elt;
@@ -23,11 +24,13 @@ SKETCHES['pe-p11'] = function (p, controlos) {
 		UT.quebra(p, controlos);
 		cxRef = UT.caixa(p, controlos, 'Referencial', false);
 		cxSol = UT.caixa(p, controlos, 'Mostrar a solução', false);
-		cxSol.changed(() => { if (cxSol.checked()) cxRef.checked(true); });
+		cxGeo = UT.caixa(p, controlos, 'Solução sem coordenadas', false);
+		cxSol.changed(() => { if (cxSol.checked()) { cxGeo.checked(false); cxRef.checked(true); } });
+		cxGeo.changed(() => { if (cxGeo.checked()) { cxSol.checked(false); cxRef.checked(false); } });   // sem coordenadas: sem referencial
 	};
 
 	p.draw = function () {
-		const a = st.a, sol = cxSol.checked(), q = a * a + 4;
+		const a = st.a, sol = cxSol.checked(), geo = cxGeo.checked(), q = a * a + 4;
 		const A = [0, a], D = [2 * a * a / q, 4 * a / q], E = [0, a / 2];
 		const ae = a - E[1], be = E[1];
 		p.background(255);
@@ -47,8 +50,17 @@ SKETCHES['pe-p11'] = function (p, controlos) {
 		// tangente em D
 		const d = [D[0] - E[0], D[1] - E[1]], nd = Math.hypot(...d);
 		T.seg([E[0] - 0.9 * d[0] / nd, E[1] - 0.9 * d[1] / nd], [D[0] + 1.3 * d[0] / nd, D[1] + 1.3 * d[1] / nd], C.reta, 2.6);
-		T.seg(M, D, C.soma, 2, [6, 5]);
-		T.reto(D, M, E, C.zero, 12);
+		if (geo) {
+			// E é o centro da circunferência que passa em A, B e D (esbatida, a tracejado)
+			p.noFill(); p.stroke(...C.reta, 110); p.strokeWeight(1.6); p.drawingContext.setLineDash([7, 6]);
+			p.circle(T.X(E[0]), T.Y(E[1]), 2 * (a / 2) * T.K); p.drawingContext.setLineDash([]);
+			T.seg(B, D, C.v, 1.8, [6, 5]);
+			T.reto(D, B, A, C.zero, 11);
+			T.seg(E, B, C.v, 4); T.seg(E, D, C.v, 4);   // as duas tangentes tiradas de E: EB = ED
+		} else {
+			T.seg(M, D, C.soma, 2, [6, 5]);
+			T.reto(D, M, E, C.zero, 12);
+		}
 		if (sol) {
 			T.seg(B, D, C.v, 1.8, [6, 5]);
 			T.reto(D, B, A, C.zero, 11);
@@ -74,6 +86,24 @@ SKETCHES['pe-p11'] = function (p, controlos) {
 		T.linha([['AE / BE = ', null], [UT.fmt(ae / be, 2), C.pos, p.BOLD]], x0, 72);
 		T.linha([['para qualquer posição de A', C.cinza]], x0, 106, 19);
 
+		if (geo) {
+			T.painel(x0 - 14, 144, T.W - x0 + 2, 444);
+			let y = 172;
+			const L2 = (pecas, tam = 18, dy = 32) => { T.linha(pecas, x0, y, tam); y += dy; };
+			L2([['Sem coordenadas', null, p.BOLD]], 20, 38);
+			L2([['AB ⊥ BC, logo AB é tangente à', null]]);
+			L2([['circunferência em B. Então EB = ED', null]]);
+			L2([['(tangentes tiradas do mesmo ponto E).', null]], 18, 38);
+			L2([['D está na circunferência de diâmetro', null]]);
+			L2([['[BC], logo BD ⊥ AC: [ABD] é', null]]);
+			L2([['retângulo em D.', null]], 18, 38);
+			L2([['EB = ED ⇒ ∠EDB = ∠EBD, logo', null]]);
+			L2([['∠EDA = 90° − ∠EBD = ∠EAD', null]]);
+			L2([['⇒ EA = ED.', null]], 18, 38);
+			L2([['EA = ED = EB: E é o ponto médio de [AB]', null]], 17, 34);
+			L2([['AE/BE = 1', C.pos, p.BOLD]], 20);
+			return;
+		}
 		if (!sol) return;
 		T.painel(x0 - 14, 144, T.W - x0 + 2, 444);
 		let y = 170;
@@ -87,7 +117,8 @@ SKETCHES['pe-p11'] = function (p, controlos) {
 		L1([T.V('MD', C.soma), [' = (a² − 4, 4a)/(a² + 4)', null]]);
 		L1([['E(0, e):  ', null], T.V('ED', C.reta), [' · ', null], T.V('MD', C.soma), [' = 0  (tangente ⊥ raio)', null]], 18);
 		L1([['⇔ 2a²(a² − 4) + 16a² = 4ae(a² + 4)', null]], 18);
-		L1([['⇔ 2a² = 4ae ⇔ e = a/2', null]], 19, 38);
+		L1([['⇔ 2a²(a² + 4) = 4ae(a² + 4)', null]], 18);
+		L1([['⇔ 2a² = 4ae  (a² + 4 ≠ 0) ⇔ e = a/2', null]], 19, 38);
 		L1([['E é o ponto médio de [AB]: ', null], ['AE/BE = 1', C.pos, p.BOLD]], 20);
 	};
 };
