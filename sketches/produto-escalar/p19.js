@@ -99,45 +99,73 @@ SKETCHES['pe-p19'] = function (p, controlos) {
 		p.stroke(255); p.strokeWeight(3); p.fill(...corV); p.circle(GX(k), GY(v), 17);
 	}
 
+	// Interpretação geométrica, em vista afastada (escala 1:5, eixos de −20 a 20): R = O + a percorre a parábola
+	// (1 − k, k², −1) no plano z = −1 e a ⊥ PQ ⇔ R ∈ β: 3x − y − z = 0 (passa em O, ⊥ PQ)
+	const SIG = 0.2, S5 = X => E.mul(X, SIG);
+	function interpretacao(a, zero) {
+		E.L = 3.7;                                   // β com ±18,5 (em unidades reais)
+		E.desenharPlano(COR.plano, 34);
+		{ const c = E.pr(E.add(E.mul(E.e1, 3.4), E.mul(E.e2, -3.4))); E.rot('β', c.x, c.y, COR.plano, 26, p.CENTER, p.ITALIC); }
+		E.eixos(4.4, COR.eixo);
+		for (const v of [[1, 0, 0], [0, 1, 0], [0, 0, 1]]) { const q = E.pr(E.mul(v, 4)); E.rot('20', q.x + 12, q.y + 12, COR.cinza, 14, p.CENTER, p.NORMAL); }
+		// a parábola de R
+		for (let kk = -5.6; kk < 2.6 - 1e-9; kk += 0.05) E.seg(S5(A(kk)), S5(A(Math.min(kk + 0.05, 2.6))), COR.curva, 2, 220);
+		// PQ com origem em O (normal a β), aumentado para se ver
+		E.seta([0, 0, 0], E.mul(E.unit(PQ), 1.3), COR.pq, 2.6);
+		{ const q = E.pr(E.mul(E.unit(PQ), 1.45)); E.nomeVetor('PQ', q.x + 8, q.y + 6, COR.pq, 18); }
+		// os dois pontos da parábola que estão em β
+		for (const [s, txt, dx, dy] of [[1, 'R(0, 1, −1)', 40, 24], [-4, 'R(5, 16, −1)', 0, 26]]) {
+			const q = E.pr(S5(A(s)));
+			p.noStroke(); p.fill(...COR.verde); p.circle(q.x, q.y, 11);
+			E.rot(txt, q.x + dx, q.y + dy, COR.verde, 15, p.CENTER, p.BOLD);
+		}
+		// a = OR e o ponto R atual
+		const Rk = S5(a);
+		E.seta([0, 0, 0], Rk, COR.a, 3.2);
+		{ const m = E.pr(E.mul(Rk, 0.55)); E.nomeVetor('a', m.x - 14, m.y - 14, COR.a, 21); }
+		{ const q = E.pr(Rk); p.stroke(255); p.strokeWeight(3); p.fill(...(zero ? COR.verde : COR.a)); p.circle(q.x, q.y, 14); E.rot('R', q.x + 14, q.y - 14, COR.a, 20, p.CENTER, p.ITALIC); }
+		const q0 = E.pr([0, 0, 0]);
+		p.noStroke(); p.fill(...COR.texto); p.circle(q0.x, q0.y, 7);
+		E.rot('O', q0.x - 14, q0.y + 14, COR.texto, 19, p.CENTER, p.ITALIC);
+	}
+
 	p.draw = function () {
 		E.camara();
 		p.background(255);
 		const v = f(k), zero = Math.abs(v) < 1e-9, corV = zero ? COR.verde : COR.laranja;
 		const a = A(k), ua = E.unit(a), upq = E.unit(PQ);
 		const sol = cxSol.checked(), int = cxInt.checked();
-		if (int) {
-			E.desenharPlano(COR.plano, 34);
-			const cant = E.pr(E.add(E.mul(E.e1, 2.7), E.mul(E.e2, -2.7)));
-			E.rot('β', cant.x, cant.y, COR.plano, 26, p.CENTER, p.ITALIC);
-		} else E.L = 0;                              // sem plano, nada fica escondido
-		E.eixos(4.6, COR.eixo);
-		// P, Q e o vetor PQ
-		E.seta(P, Q, COR.pq, 3);
-		ponto(P, 'P', COR.pq, -12, -24, '(1, 2, 3)', 8);
-		ponto(Q, 'Q', COR.pq, -16, 16, '(4, 1, 2)', 8);
-		{ const m = E.pr(E.mul(E.add(P, Q), 0.5)); E.nomeVetor('PQ', m.x, m.y + 26, COR.pq, 20); }
-		// PQ e a direção de a, com origem em O
-		const T1 = E.mul(upq, LA), T2 = E.mul(ua, LA);
-		E.seta([0, 0, 0], T1, COR.pq, 2.6);
-		{ const q = E.pr(E.mul(T1, 1.12)); E.nomeVetor('PQ', q.x + 10, q.y + 4, COR.pq, 18); }
-		E.L = 3;
-		// ângulo entre as duas direções: reto nas soluções, arco nos outros casos
-		if (zero) E.reto(ua, upq, COR.verde, 0.42);
+		if (int) interpretacao(a, zero);
 		else {
-			const th = Math.acos(Math.max(-1, Math.min(1, E.dot(ua, upq))));
-			const w = E.unit(E.add(ua, E.mul(upq, -E.dot(ua, upq))));   // perpendicular a PQ, no plano dos dois vetores
-			let ant = null;
-			for (let i = 0; i <= 30; i++) {
-				const t = th * i / 30, X = E.add(E.mul(upq, 0.6 * Math.cos(t)), E.mul(w, 0.6 * Math.sin(t)));
-				if (ant) E.seg(ant, X, corV, 2.2);
-				ant = X;
+			E.L = 0;                                 // sem plano, nada fica escondido
+			E.eixos(4.6, COR.eixo);
+			// P, Q e o vetor PQ
+			E.seta(P, Q, COR.pq, 3);
+			ponto(P, 'P', COR.pq, -12, -24, '(1, 2, 3)', 8);
+			ponto(Q, 'Q', COR.pq, -16, 16, '(4, 1, 2)', 8);
+			{ const m = E.pr(E.mul(E.add(P, Q), 0.5)); E.nomeVetor('PQ', m.x, m.y + 26, COR.pq, 20); }
+			// PQ e a direção de a, com origem em O
+			const T1 = E.mul(upq, LA), T2 = E.mul(ua, LA);
+			E.seta([0, 0, 0], T1, COR.pq, 2.6);
+			{ const q = E.pr(E.mul(T1, 1.12)); E.nomeVetor('PQ', q.x + 10, q.y + 4, COR.pq, 18); }
+			// ângulo entre as duas direções: reto nas soluções, arco nos outros casos
+			if (zero) E.reto(ua, upq, COR.verde, 0.42);
+			else {
+				const th = Math.acos(Math.max(-1, Math.min(1, E.dot(ua, upq))));
+				const w = E.unit(E.add(ua, E.mul(upq, -E.dot(ua, upq))));   // perpendicular a PQ, no plano dos dois vetores
+				let ant = null;
+				for (let i = 0; i <= 30; i++) {
+					const t = th * i / 30, X = E.add(E.mul(upq, 0.6 * Math.cos(t)), E.mul(w, 0.6 * Math.sin(t)));
+					if (ant) E.seg(ant, X, corV, 2.2);
+					ant = X;
+				}
 			}
+			E.seta([0, 0, 0], T2, COR.a, 3.4);
+			{ const q = E.pr(E.mul(T2, 1.12)); E.nomeVetor('a', q.x - 6, q.y - 8, COR.a, 22); }
+			const q0 = E.pr([0, 0, 0]);
+			p.noStroke(); p.fill(...COR.texto); p.circle(q0.x, q0.y, 8);
+			E.rot('O', q0.x - 14, q0.y + 14, COR.texto, 19, p.CENTER, p.ITALIC);
 		}
-		E.seta([0, 0, 0], T2, COR.a, 3.4);
-		{ const q = E.pr(E.mul(T2, 1.12)); E.nomeVetor('a', q.x - 6, q.y - 8, COR.a, 22); }
-		const q0 = E.pr([0, 0, 0]);
-		p.noStroke(); p.fill(...COR.texto); p.circle(q0.x, q0.y, 8);
-		E.rot('O', q0.x - 14, q0.y + 14, COR.texto, 19, p.CENTER, p.ITALIC);
 
 		grafico(v, corV, sol || int);
 
@@ -147,7 +175,8 @@ SKETCHES['pe-p19'] = function (p, controlos) {
 		const L1 = (pecas, tam = 18, x = 16) => { E.linha(pecas, x, y, tam); y += 26; };
 		L1([['k = ' + UT.fmt(k, 1).replace('-', '−') + '     ', COR.texto, p.BOLD], ['a', COR.a, p.BOLDITALIC, true], [' = (' + fmt(a[0]) + '; ' + fmt(a[1]) + '; −1)', COR.a]]);
 		L1([['a', COR.a, p.BOLDITALIC, true], [' · ', null], ['PQ', COR.pq, p.BOLDITALIC, true], [' = ' + fmt(v), corV, p.BOLD], ...(zero ? [['   ⇒   ', corV, p.BOLD], ['a', COR.a, p.BOLDITALIC, true], [' ⊥ ', corV, p.BOLD], ['PQ', COR.pq, p.BOLDITALIC, true]] : [['   ângulo ≈ ' + UT.fmt(th, 1) + '°', corV, p.BOLD]])]);
-		L1([['(no 3D, a seta de ', COR.cinza], ['a', COR.cinza, p.ITALIC, true], [' mostra só a direção: comprimento fixo)', COR.cinza]], 15);
+		if (int) L1([['(vista afastada: eixos de −20 a 20; R = O + ', COR.cinza], ['a', COR.cinza, p.ITALIC, true], [' percorre a parábola)', COR.cinza]], 15);
+		else L1([['(no 3D, a seta de ', COR.cinza], ['a', COR.cinza, p.ITALIC, true], [' mostra só a direção: comprimento fixo)', COR.cinza]], 15);
 
 		// solução e interpretação: à direita, por baixo do gráfico
 		y = 330;
@@ -166,7 +195,7 @@ SKETCHES['pe-p19'] = function (p, controlos) {
 			L2([['R(1 − k, k², −1) ∈ β ⇔ −k² − 3k + 4 = 0', null]]);
 			L2([['k = 1:  ', COR.verde, p.BOLD], ['a', COR.verde, p.BOLDITALIC, true], [' = (0, 1, −1)', COR.verde, p.BOLD]]);
 			L2([['k = −4:  ', COR.verde, p.BOLD], ['a', COR.verde, p.BOLDITALIC, true], [' = (5, 16, −1)', COR.verde, p.BOLD]]);
-			L2([['Nas soluções, a seta de ', COR.cinza], ['a', COR.cinza, p.ITALIC, true], [' fica deitada em β.', COR.cinza]], 15);
+			L2([['A parábola de R atravessa β nesses dois pontos.', COR.cinza]], 15);
 		}
 	};
 };
