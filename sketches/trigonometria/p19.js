@@ -177,7 +177,7 @@ SKETCHES['trig-p19'] = function (p, controlos) {
 
 	function textos(f) {
 		const linha = (txt, i, cor = COR.texto, est = p.NORMAL) => {
-			p.noStroke(); p.fill(...cor); p.textSize(17); p.textStyle(est); p.textAlign(p.LEFT, p.CENTER); p.text(txt, 20, 50 + 24 * i);
+			p.noStroke(); p.fill(...cor); p.textSize(17); p.textStyle(est); p.textAlign(p.LEFT, p.CENTER); p.text(txt, 20, 48 + 23 * i);
 		};
 		p.noStroke(); p.fill(...COR.texto); p.textSize(19); p.textStyle(p.BOLD); p.textAlign(p.LEFT, p.CENTER);
 		p.text(`t = ${UT.fmt(t, 2)} s`, 20, 20);
@@ -185,16 +185,19 @@ SKETCHES['trig-p19'] = function (p, controlos) {
 		const r = raios(), [fA, fB, fC, fD] = f;
 		let L = [];
 		if (al === 0) L = [['Escolhe uma alínea.', COR.cinza]];
+		const v = 2 * fD * r[3];                         // velocidade da borda, em π cm/s
 		if (al === 1) L = [
-			['Sem escorregar, os pontos de contacto (a verde)'],
-			['percorrem arcos iguais: raio × voltas/s é igual em todas.'],
-			[`${n(r[3])} × ${n(fD)} = ${n(r[2])} × ${n(fC)} = ${n(r[1])} × ${n(fB)} = ${n(r[0])} × ${n(fA)}`],
-			[`A dá ${n(fA)} voltas por segundo (os raios de B e C não contam).`, COR.aux, p.BOLD]];
+			['f = frequência (voltas por segundo). Em cada volta, um ponto da borda percorre'],
+			['o perímetro 2πr; por isso, a velocidade linear da borda é  v = 2πr × f.'],
+			[`v(D) = 2π × ${n(r[3])} × ${n(fD)} = ${pi(v)} cm/s`],
+			[`Sem escorregar, a borda de todas as rodas anda a ${pi(v)} cm/s (contactos a verde):`],
+			[`v(A) = 2π × ${n(r[0])} × f(A) = ${pi(v)}  ⇔  f(A) = ${n(fA)} voltas por segundo`, COR.aux, p.BOLD],
+			['(os raios de B e C não contam: experimenta mudar o raio de B)']];
 		if (al === 2) L = [
-			['Uma volta são 2π radianos.'],
-			[`ω(D) = 2π × ${n(fD)} = ${pi(2 * fD)} rad/s`, COR.aux, p.BOLD],
-			[`ω(A) = 2π × ${n(fA)} = ${pi(2 * fA)} rad/s`, COR.aux, p.BOLD],
-			[`(ω × raio = ${pi(2 * fA)} cm/s nas duas: a borda anda à mesma velocidade)`]];
+			['Uma volta são 2π radianos:  ω = 2π × f.'],
+			[`ω(D) = 2π × ${n(fD)} = ${pi(2 * fD)} rad/s;   ω(A) = 2π × ${n(fA)} = ${pi(2 * fA)} rad/s`, COR.aux, p.BOLD],
+			['Na mesma roda, ω é igual em todos os pontos; v = ω × r cresce com a distância ao centro.'],
+			[`Entre rodas encostadas, v é igual (${pi(v)} cm/s) ⇒ ω = v / r: a roda mais pequena gira mais depressa.`]];
 		if (al === 3) L = [
 			['Duas rodas encostadas giram em sentidos contrários:'],
 			['A ↻,  B ↺,  C ↻,  D ↺.'],
