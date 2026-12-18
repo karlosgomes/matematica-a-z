@@ -62,6 +62,12 @@
 							<a href="#/pe-problemas">Problemas</a>
 						</p>
 					</div>
+					<div class="topico">
+						<p class="nome-topico">Contagem</p>
+						<p class="links-topico">
+							<a href="#/cont-problemas">Problemas</a>
+						</p>
+					</div>
 					<!-- novo tópico:
 					<div class="topico">
 						<p class="nome-topico">...</p>
@@ -1382,6 +1388,56 @@
 				</section>
 			</section>
 
+			<!-- =====================================================
+			     CONTAGEM (prefixo cont-; 2026-12-18, pedido do utilizador)
+			     ===================================================== -->
+
+			<!-- ============ ABERTURA DO CAPÍTULO ============ -->
+			<section id="cont" class="capitulo">
+				<a class="voltar" href="#/indice">↩ índice</a>
+				<p class="num-capitulo">Capítulo 3</p>
+				<h2>Contagem</h2>
+			</section>
+
+			<section>
+				<!-- ============ PROBLEMAS ============ -->
+				<section id="cont-problemas">
+					<a class="voltar" href="#/indice">↩ índice</a>
+					<h3>Contagem — Problemas</h3>
+					<div class="indice largo">
+						<ol class="duas-colunas">
+							<li><a href="#/cont-p1">Camisolas ao acaso</a></li>
+						</ol>
+					</div>
+				</section>
+				<!-- ------------ Problema 1 (Problem of the Week E, «Random Number Threads 3», CEMC, 2026; 2026-12-18) ------------ -->
+				<section id="cont-p1" class="sans" data-esconder data-sketch="cont-p1">
+					<a class="voltar" href="#/cont-problemas">↩ problemas</a>
+					<h4>Problema 1 — Camisolas ao acaso</h4>
+					<div class="problema">
+						<div class="enunciado">
+							<p>O Travis faz camisolas com três números inteiros escolhidos ao acaso: o primeiro, de $1$ a $20$, é impresso a
+								<b style="color:#168c28">verde</b>; o segundo, de $1$ a $12$, a <b style="color:#d65480">rosa</b>; o terceiro, de $1$ a $8$,
+								a <b style="color:#148cbe">azul</b>. Todas as combinações são igualmente prováveis.</p>
+							<p>Escolhe-se ao acaso uma camisola. Sejam $v$, $r$ e $a$ os números verde, rosa e azul.</p>
+							<ul class="condicoes">
+								<li><span class="alinea">1.1.</span> Fixa o número verde e o número azul. Para quantos números rosa é que a soma
+									$v + r + a$ é múltipla de $13$?</li>
+								<li><span class="alinea">1.2.</span> Determina a probabilidade de a soma dos três números ser múltipla de $13$.</li>
+								<li><span class="alinea">1.3.</span> E se o número rosa fosse escolhido de $1$ a $13$? Mostra que a probabilidade
+									seria $\frac{1}{13}$, sejam quais forem os valores máximos do verde e do azul.</li>
+							</ul>
+							<p class="dica">Adaptado de <i>Problem of the Week</i>, CEMC, Universidade de Waterloo.</p>
+							<p style="margin-top:1em"><a class="botao-app" href="https://karlosgomes.github.io/apps-matematica/soma-multipla/" target="_blank" rel="noopener"><span class="ico">🧊</span>Ver a caixa em 3D na app<br>Soma múltipla</a></p>
+						</div>
+						<div class="animacao">
+							<div class="tela"></div>
+							<div class="controlos"></div>
+						</div>
+					</div>
+				</section>
+			</section>
+
 			<!-- Novo problema: copiar o bloco <section> acima, mudar id/data-sketch (trig-p2, ...),
 			     criar sketches/trigonometria/pN.js e acrescentar a linha em #trig-problemas. -->
 
@@ -1446,6 +1502,7 @@
 	<script src="sketches/produto-escalar/p17.js?v=r10"></script>
 	<script src="sketches/produto-escalar/p18.js?v=r10"></script>
 	<script src="sketches/produto-escalar/p19.js"></script>
+	<script src="sketches/contagem/p1.js"></script>
 
 	<script>
 		Reveal.initialize({
