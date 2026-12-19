@@ -4,7 +4,7 @@
    P(8, 5); Q ≠ P com coordenadas inteiras de 1 a 20 ⇒ 20 × 20 − 1 = 399 casos possíveis.
    Declive 0: y = 5 ⇒ 20 − 1 = 19. Declive 1: y = x − 3, x de 4 a 20 ⇒ 17 − 1 = 16.
    Declive 2: y = 2x − 11, x de 6 a 15 ⇒ 10 − 1 = 9. Favoráveis 44 ⇒ P = 44/399 ≈ 0,11 (confirmado por força bruta).
-   Clica-se num ponto da grelha para escolher Q (mostra PQ e o declive); «◀ passo / passo ▶» com «Mostrar a solução»
+   Clica-se num ponto da grelha para escolher Q (mostra PQ e o declive; clicar outra vez em Q apaga-o); «◀ passo / passo ▶» com «Mostrar a solução»
    pinta os pontos de cada declive (0 laranja, 1 violeta, 2 verde) e faz a conta.
    ===================================================================== */
 SKETCHES['cont-p5'] = function (p, controlos) {
@@ -40,7 +40,11 @@ SKETCHES['cont-p5'] = function (p, controlos) {
 			const a = Math.round((x - X0) / K), b = Math.round((Y0 - y) / K);
 			return a >= 1 && a <= N && b >= 1 && b <= N && Math.hypot(sx(a) - x, sy(b) - y) < K * 0.5 && !(a === P.x && b === P.y) ? { x: a, y: b } : null;
 		};
-		cv.addEventListener('pointerdown', e => { const q = ponto(...pos(e)); if (!q) return; Q = q; e.stopPropagation(); e.preventDefault(); p.redraw(); });
+		cv.addEventListener('pointerdown', e => {
+			const q = ponto(...pos(e)); if (!q) return;
+			Q = Q && Q.x === q.x && Q.y === q.y ? null : q;   // clicar outra vez em Q apaga-o (pedido do utilizador)
+			e.stopPropagation(); e.preventDefault(); p.redraw();
+		});
 		cv.addEventListener('pointermove', e => { cv.style.cursor = ponto(...pos(e)) ? 'pointer' : 'default'; });
 		['touchstart', 'touchmove'].forEach(t => cv.addEventListener(t, e => e.stopPropagation(), { passive: true }));
 	};
