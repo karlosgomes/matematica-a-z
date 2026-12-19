@@ -1,27 +1,28 @@
 /* =====================================================================
    Contagem — Problema 6 — Bilhetes para a peça de teatro
    (adaptado de Problem of the Week D, «Come Get Your Tickets!», CEMC, Universidade de Waterloo, 2025; pedido do utilizador, 2026-12-19:
-   Escola Secundária de Amarante e Cineteatro; pergunta-se só quantos bilhetes têm soma 34, sem probabilidade)
-   Bilhetes de 4 algarismos de 0 a 9 (com repetição). Soma 34 ⇒ faltam 2 para 36 = 9 + 9 + 9 + 9:
-     um 7 e três 9 (4 lugares para o 7) ⇒ 4; dois 8 e dois 9 (lugares dos 8: ⁴C₂ = 6) ⇒ 6. Total 10 (confirmado por força bruta).
+   Escola Secundária de Amarante e Cineteatro; pergunta-se quantos bilhetes têm soma ≥ 34, sem probabilidade)
+   Bilhetes de 4 algarismos de 0 a 9 (com repetição). Soma ≥ 34 ⇒ faltam 0, 1 ou 2 para 36 = 9 + 9 + 9 + 9:
+     36: 9999 (1); 35: um 8 e três 9 (4); 34: um 7 e três 9 (4) ou dois 8 e dois 9 (⁴C₂ = 6) ⇒ 10. Total 15 (confirmado por força bruta).
    Clica-se nas setas (ou na metade de cima/de baixo) de cada algarismo para o mudar; com «Mostrar a solução»,
-   «◀ passo / passo ▶» mostra os 10 bilhetes por grupos (clicar num deles põe-no no bilhete grande).
+   «◀ passo / passo ▶» mostra os 15 bilhetes por grupos (clicar num deles põe-no no bilhete grande).
    ===================================================================== */
 SKETCHES['cont-p6'] = function (p, controlos) {
 	const W = 920, H = 600;
 	const COR = {
 		texto: [30, 41, 59], cinza: [100, 116, 139], claro: [226, 232, 240], papel: [255, 247, 230], borda: [180, 120, 40],
-		g7: [234, 88, 12], g8: [124, 58, 237], fim: [29, 78, 216], sim: [22, 140, 40], nao: [190, 24, 93]
+		s36: [234, 88, 12], s35: [124, 58, 237], s34: [22, 140, 40], fim: [29, 78, 216], sim: [22, 140, 40], nao: [190, 24, 93]
 	};
-	// os 10 bilhetes de soma 34, por grupos (passos 1 e 2)
+	// os 15 bilhetes de soma ≥ 34, por grupos (passos 1, 2, 3)
 	const todos = [];
-	for (let n = 0; n < 10000; n++) { const d = String(n).padStart(4, '0').split('').map(Number); if (d[0] + d[1] + d[2] + d[3] === 34) todos.push(d); }
+	for (let n = 0; n < 10000; n++) { const d = String(n).padStart(4, '0').split('').map(Number); if (d[0] + d[1] + d[2] + d[3] >= 34) todos.push(d); }
 	const soma = d => d.reduce((a, b) => a + b, 0);
 	const GRUPOS = [
-		{ cor: 'g7', titulo: 'um 7 e três 9', n: 4, conta: ['o 7 pode estar em qualquer um dos 4 lugares ⇒ 4'] },
-		{ cor: 'g8', titulo: 'dois 8 e dois 9', n: 6, conta: ['escolher os 2 lugares dos 8 entre 4: ⁴C₂ = 6'] }
+		{ cor: 's36', titulo: 'soma 36 (falta 0): 9999', n: 1, conta: ['só há um: todos os algarismos são 9'] },
+		{ cor: 's35', titulo: 'soma 35 (falta 1): um 8, três 9', n: 4, conta: ['o 8 pode estar em qualquer um dos 4 lugares'] },
+		{ cor: 's34', titulo: 'soma 34 (falta 2):', n: 10, conta: ['um 7 e três 9: 4 lugares para o 7 ⇒ 4', 'dois 8 e dois 9: lugares dos 8: ⁴C₂ = 6', '4 + 6 = 10'] }
 	];
-	const NPASSOS = 4;     // 0: ideia; 1: com um 7; 2: com dois 8; 3: total
+	const NPASSOS = 5;     // 0: ideia; 1–3: somas 36, 35, 34; 4: total
 	let passo = 0, cxSol, dig = [4, 0, 7, 2];
 
 	// geometria do bilhete grande
@@ -30,8 +31,9 @@ SKETCHES['cont-p6'] = function (p, controlos) {
 	// bilhetes pequenos (por baixo)
 	const PX0 = 40, PY0 = 418, PW = 158, PH = 42, PGX = 14, PGY = 16;
 	const pequeno = k => ({ x: PX0 + (k % 5) * (PW + PGX), y: PY0 + Math.floor(k / 5) * (PH + PGY) });
-	const grupoDe = d => d.includes(7) ? 1 : 2;   // primeiro os do 7, depois os dos dois 8
-	const ordem = [...todos].sort((a, b) => grupoDe(a) - grupoDe(b) || b.join('').localeCompare(a.join('')));
+	const grupoDe = d => 37 - soma(d);             // 36 → 1, 35 → 2, 34 → 3
+	const tem7 = d => d.includes(7) ? 0 : 1;       // na soma 34: primeiro os do 7, depois os dos dois 8
+	const ordem = [...todos].sort((a, b) => grupoDe(a) - grupoDe(b) || tem7(a) - tem7(b) || b.join('').localeCompare(a.join('')));
 
 	p.setup = function () {
 		const cv = p.createCanvas(W, H).elt;
@@ -95,9 +97,9 @@ SKETCHES['cont-p6'] = function (p, controlos) {
 			p.triangle(m, CY - 26, m - 13, CY - 8, m + 13, CY - 8);
 			p.triangle(m, CY + CH + 26, m - 13, CY + CH + 8, m + 13, CY + CH + 8);
 		}
-		const s = soma(dig), ok = s === 34;
+		const s = soma(dig), ok = s >= 34;
 		rot(`soma: ${dig.join(' + ')} = ${s}`, BX + 10, 306, COR.texto, 22);
-		rot(ok ? '= 34 ✓' : '≠ 34', BX + 290, 306, ok ? COR.sim : COR.nao, 22, p.LEFT, p.BOLD);
+		rot(ok ? '≥ 34 ✓' : '< 34', BX + 290, 306, ok ? COR.sim : COR.nao, 22, p.LEFT, p.BOLD);
 	}
 
 	function dica() {
@@ -107,35 +109,33 @@ SKETCHES['cont-p6'] = function (p, controlos) {
 	function lado(sol, ate) {
 		const X = 505;
 		let y = 66;
-		rot('Quantos bilhetes têm soma 34?', X, y, COR.texto, 19, p.LEFT, p.BOLD); y += 40;
+		rot('Quantos bilhetes têm soma ≥ 34?', X, y, COR.texto, 19, p.LEFT, p.BOLD); y += 40;
 		if (!sol) return;
 		rot(`passo ${ate + 1} de ${NPASSOS}`, X, y, COR.cinza, 15); y += 30;
 		if (ate === 0) {
 			rot('A maior soma é 9 + 9 + 9 + 9 = 36.', X, y, COR.texto, 18); y += 26;
-			rot('Para 34 faltam 2, que se tiram:', X, y, COR.texto, 18); y += 26;
-			rot('• de um só algarismo: um 7;', X + 10, y, COR.g7, 18); y += 26;
-			rot('• de dois algarismos: dois 8.', X + 10, y, COR.g8, 18);
+			rot('Soma ≥ 34 ⇒ faltam 0, 1 ou 2 para 36.', X, y, COR.texto, 18);
 			return;
 		}
-		for (let k = 1; k <= Math.min(ate, 2); k++) {
+		for (let k = 1; k <= Math.min(ate, 3); k++) {
 			const g = GRUPOS[k - 1], c = COR[g.cor];
 			rot(g.titulo, X, y, c, 19, p.LEFT, p.BOLD);
 			rot(`${g.n}`, 900, y, c, 19, p.RIGHT, p.BOLD); y += 26;
 			if (k === ate) { g.conta.forEach(l => { rot(l, X + 10, y, COR.cinza, 15); y += 20; }); }
 			y += 10;
 		}
-		if (ate === 3) {
+		if (ate === 4) {
 			y += 8;
-			rot('4 + 6 = 10 bilhetes', X, y, COR.fim, 24, p.LEFT, p.BOLD);
+			rot('1 + 4 + 10 = 15 bilhetes', X, y, COR.fim, 24, p.LEFT, p.BOLD);
 		}
 	}
 
 	function pequenos(ate) {
-		rot('Bilhetes com soma 34 (clica num para o pôr em cima):', PX0, PY0 - 22, COR.cinza, 15);
+		rot('Bilhetes com soma ≥ 34 (clica num para o pôr em cima):', PX0, PY0 - 22, COR.cinza, 15);
 		ordem.forEach((d, k) => {
 			const gr = grupoDe(d); if (gr > ate) return;
 			const q = pequeno(k), c = COR[GRUPOS[gr - 1].cor];
-			forma(q.x, q.y, PW, PH, 7, [255, 255, 255], c, gr === ate && ate <= 2 ? 2.5 : 1.5);
+			forma(q.x, q.y, PW, PH, 7, [255, 255, 255], c, gr === ate && ate <= 3 ? 2.5 : 1.5);
 			rot(d.join(' '), q.x + PW / 2, q.y + PH / 2 + 1, c, 24, p.CENTER, p.BOLD);
 		});
 	}
