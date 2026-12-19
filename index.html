@@ -1446,7 +1446,9 @@
 							<li><a href="#/cont-p7">Soma 14</a></li>
 							<li><a href="#/cont-p8">Cinco trapézios</a></li>
 							<li><a href="#/cont-p9">Soma par</a></li>
-							<li><a href="#/cont-p10">Camisolas ao acaso 2</a></li>
+							<li><a href="#/cont-p10">Bolas numeradas</a></li>
+							<li><a href="#/cont-p11">Cápsulas de café</a></li>
+							<li><a href="#/cont-p12">Camisolas ao acaso 2</a></li>
 						</ol>
 					</div>
 				</section>
@@ -1742,10 +1744,48 @@
 						</div>
 					</div>
 				</section>
-				<!-- ------------ Problema 10 (Problem of the Week E, «Random Number Threads 3», CEMC, 2026; 2026-12-18) ------------ -->
-				<section id="cont-p10" class="sans compacto" data-esconder data-sketch="cont-p10">
+				<!-- ------------ Problema 10 (Ficha 1 de Contagem, n.º 7; banco de problemas coreanos; 2026-12-19) ------------ -->
+				<section id="cont-p10" class="sans" data-esconder data-sketch="cont-p10">
 					<a class="voltar" href="#/cont-problemas">↩ problemas</a>
-					<h4>Problema 10 — Camisolas ao acaso 2</h4>
+					<h4>Problema 10 — Bolas numeradas</h4>
+					<div class="problema">
+						<div class="enunciado">
+							<p>Um saco tem quatro bolas, numeradas com $0$, $1$, $2$ e $3$. Tira-se uma bola do saco, regista-se o seu número e volta
+								a pôr-se a bola no saco. Repete-se este processo três vezes e chama-se $a$, $b$ e $c$ aos números registados, por esta ordem.</p>
+							<img class="fig-enunciado" src="img/contagem/saco.png" width="170" alt="Saco com quatro bolas numeradas 0, 1, 2 e 3">
+							<p style="margin-top:0.6em">Quantos são os ternos ordenados $(a, b, c)$ para os quais $\dfrac{bc}{a}$ é um número inteiro?</p>
+						</div>
+						<div class="animacao">
+							<div class="tela"></div>
+							<div class="controlos"></div>
+						</div>
+					</div>
+				</section>
+				<!-- ------------ Problema 11 (Ficha 1 de Contagem, n.º 10; ENEM 2026, Q139; 2026-12-19) ------------ -->
+				<section id="cont-p11" class="sans" data-esconder data-sketch="cont-p11">
+					<a class="voltar" href="#/cont-problemas">↩ problemas</a>
+					<h4>Problema 11 — Cápsulas de café</h4>
+					<div class="problema">
+						<div class="enunciado">
+							<p>Uma cafetaria vende cápsulas de café de quatro intensidades: tradicional, suave, forte e extraforte.
+								As cápsulas são vendidas em <i>kits</i> de $12$ unidades, com:</p>
+							<ul>
+								<li>pelo menos duas cápsulas tradicionais;</li>
+								<li>pelo menos uma cápsula de cada uma das outras intensidades;</li>
+								<li>igual número de cápsulas suaves e fortes.</li>
+							</ul>
+							<p style="margin-top:0.6em">Quantos <i>kits</i> diferentes se podem formar?</p>
+						</div>
+						<div class="animacao">
+							<div class="tela"></div>
+							<div class="controlos"></div>
+						</div>
+					</div>
+				</section>
+				<!-- ------------ Problema 12 (Problem of the Week E, «Random Number Threads 3», CEMC, 2026; 2026-12-18) ------------ -->
+				<section id="cont-p12" class="sans compacto" data-esconder data-sketch="cont-p12">
+					<a class="voltar" href="#/cont-problemas">↩ problemas</a>
+					<h4>Problema 12 — Camisolas ao acaso 2</h4>
 					<div class="problema">
 						<div class="enunciado">
 							<p>O Travis faz camisolas com três números inteiros escolhidos ao acaso: o primeiro, de $1$ a $20$, é impresso a
@@ -1755,16 +1795,16 @@
 								<img class="fig-enunciado" src="img/contagem/camisolas.png" width="360" style="margin:0" alt="Duas camisolas: 14, 7 e 2 (soma 23, não é múltipla de 13) e 14, 7 e 5 (soma 26, é múltipla de 13)">
 								<div style="display:flex; flex-direction:column; gap:12px">
 									<a class="botao-app" href="https://karlosgomes.github.io/apps-matematica/soma-multipla/" target="_blank" rel="noopener"><span class="ico">🧊</span>Ver a caixa em 3D<br>na app Soma múltipla</a>
-									<!-- script para os alunos (simulação + regra de Laplace), aberto na app Python; fonte legível em sketches/contagem/p10-camisolas.py -->
+									<!-- script para os alunos (simulação + regra de Laplace), aberto na app Python; fonte legível em sketches/contagem/p12-camisolas.py -->
 									<a class="botao-app" href="https://karlosgomes.github.io/apps-matematica/python/#codigo=IyBDYW1pc29sYXMgYW8gYWNhc286IGEgc29tYSBkb3MgdHLDqnMgbsO6bWVyb3Mgw6kgbcO6bHRpcGxhIGRlIDEzPwojIHZlcmRlIGRlIDEgYSAyMCwgcm9zYSBkZSAxIGEgMTIsIGF6dWwgZGUgMSBhIDgKZnJvbSByYW5kb20gaW1wb3J0IHJhbmRpbnQKCiMgMS4gU2ltdWxhw6fDo286IGVzY29saGVyIG11aXRhcyBjYW1pc29sYXMgYW8gYWNhc28KbiA9IGludChpbnB1dCgiUXVhbnRhcyBjYW1pc29sYXM%2FICIpKQpmYXZvcmF2ZWlzID0gMApmb3IgaSBpbiByYW5nZShuKToKICAgIHYgPSByYW5kaW50KDEsIDIwKQogICAgciA9IHJhbmRpbnQoMSwgMTIpCiAgICBhID0gcmFuZGludCgxLCA4KQogICAgaWYgKHYgKyByICsgYSkgJSAxMyA9PSAwOgogICAgICAgIGZhdm9yYXZlaXMgPSBmYXZvcmF2ZWlzICsgMQpwcmludCgiU2ltdWxhw6fDo286IiwgZmF2b3JhdmVpcywgImVtIiwgbikKcHJpbnQoIkZyZXF1w6puY2lhIHJlbGF0aXZhOiIsIGZhdm9yYXZlaXMgLyBuKQoKIyAyLiBSZWdyYSBkZSBMYXBsYWNlOiBjb250YXIgdG9kb3Mgb3MgY2Fzb3MKZmF2b3JhdmVpcyA9IDAKcG9zc2l2ZWlzID0gMApmb3IgdiBpbiByYW5nZSgxLCAyMSk6CiAgICBmb3IgciBpbiByYW5nZSgxLCAxMyk6CiAgICAgICAgZm9yIGEgaW4gcmFuZ2UoMSwgOSk6CiAgICAgICAgICAgIHBvc3NpdmVpcyA9IHBvc3NpdmVpcyArIDEKICAgICAgICAgICAgaWYgKHYgKyByICsgYSkgJSAxMyA9PSAwOgogICAgICAgICAgICAgICAgZmF2b3JhdmVpcyA9IGZhdm9yYXZlaXMgKyAxCnByaW50KCJDYXNvcyBmYXZvcsOhdmVpczoiLCBmYXZvcmF2ZWlzKQpwcmludCgiQ2Fzb3MgcG9zc8OtdmVpczoiLCBwb3NzaXZlaXMpCnByaW50KCJQcm9iYWJpbGlkYWRlOiIsIGZhdm9yYXZlaXMgLyBwb3NzaXZlaXMpCg%3D%3D&amp;nome=camisolas.py" target="_blank" rel="noopener"><span class="ico">🐍</span>Simular e calcular<br>em Python</a>
 								</div>
 							</div>
 							<p>Escolhe-se ao acaso uma camisola. Sejam $v$, $r$ e $a$ os números verde, rosa e azul.</p>
 							<ul class="condicoes">
-								<li><span class="alinea">10.1.</span> Fixa o número verde e o número azul. Para quantos números rosa é que a soma
+								<li><span class="alinea">12.1.</span> Fixa o número verde e o número azul. Para quantos números rosa é que a soma
 									$v + r + a$ é múltipla de $13$?</li>
-								<li><span class="alinea">10.2.</span> Determina a probabilidade de a soma dos três números ser múltipla de $13$.</li>
-								<li><span class="alinea">10.3.</span> E se o número rosa fosse escolhido de $1$ a $13$? Mostra que a probabilidade
+								<li><span class="alinea">12.2.</span> Determina a probabilidade de a soma dos três números ser múltipla de $13$.</li>
+								<li><span class="alinea">12.3.</span> E se o número rosa fosse escolhido de $1$ a $13$? Mostra que a probabilidade
 									seria $\frac{1}{13}$, sejam quais forem os valores máximos do verde e do azul.</li>
 							</ul>
 							<p class="dica">Adaptado de <i>Problem of the Week</i>, CEMC, Universidade de Waterloo.</p>
@@ -1841,16 +1881,18 @@
 	<script src="sketches/produto-escalar/p17.js?v=r10"></script>
 	<script src="sketches/produto-escalar/p18.js?v=r10"></script>
 	<script src="sketches/produto-escalar/p19.js"></script>
-	<script src="sketches/contagem/p1.js?v=20261219s"></script>
-	<script src="sketches/contagem/p2.js?v=20261219s"></script>
-	<script src="sketches/contagem/p3.js?v=20261219s"></script>
-	<script src="sketches/contagem/p4.js?v=20261219s"></script>
-	<script src="sketches/contagem/p5.js?v=20261219s"></script>
-	<script src="sketches/contagem/p6.js?v=20261219s"></script>
-	<script src="sketches/contagem/p7.js?v=20261219s"></script>
-	<script src="sketches/contagem/p8.js?v=20261219s"></script>
-	<script src="sketches/contagem/p9.js?v=20261219s"></script>
-	<script src="sketches/contagem/p10.js?v=20261219s"></script>
+	<script src="sketches/contagem/p1.js?v=20261219t"></script>
+	<script src="sketches/contagem/p2.js?v=20261219t"></script>
+	<script src="sketches/contagem/p3.js?v=20261219t"></script>
+	<script src="sketches/contagem/p4.js?v=20261219t"></script>
+	<script src="sketches/contagem/p5.js?v=20261219t"></script>
+	<script src="sketches/contagem/p6.js?v=20261219t"></script>
+	<script src="sketches/contagem/p7.js?v=20261219t"></script>
+	<script src="sketches/contagem/p8.js?v=20261219t"></script>
+	<script src="sketches/contagem/p9.js?v=20261219t"></script>
+	<script src="sketches/contagem/p10.js?v=20261219t"></script>
+	<script src="sketches/contagem/p11.js?v=20261219t"></script>
+	<script src="sketches/contagem/p12.js?v=20261219t"></script>
 
 	<script>
 		Reveal.initialize({
