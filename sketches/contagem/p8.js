@@ -2,10 +2,11 @@
    Contagem — Problema 8 — Cinco trapézios
    (Ficha 1 de Contagem do utilizador, n.º 8, que vem de um banco de problemas coreanos; pedido do utilizador, 2026-12-19)
    Pintar os 5 trapézios (empilhados) com 3 cores: vizinhos diferentes e o de cima diferente do de baixo.
-   1: 3 cores (A), 2: 2 cores (B). Casos pela cor do 3:
+   1: 3 cores (A), 2: 2 cores (B). Casos pela cor do 3, e o caso 3 = C subdivide-se pela cor do 4 (observação do utilizador,
+   2026-12-19; a solução mostra-o em árvore):
      3 = A: 4 com 2 cores, 5 com 1 ⇒ 3 × 2 × 1 × 2 × 1 = 12;
-     3 = C (a que falta): 4 = A ⇒ 5 com 2 cores; 4 = B ⇒ 5 com 1 ⇒ 3 × 2 × 1 × (2 + 1) = 18.
-   Total 30 (confirmado por força bruta); 3 × 2 × 2 × 2 × 1 = 24 está errado.
+     3 = C, 4 = A ⇒ 5 com 2 cores ⇒ 3 × 2 × 1 × 1 × 2 = 12;   3 = C, 4 = B ⇒ 5 com 1 ⇒ 3 × 2 × 1 × 1 × 1 = 6.
+   Total 12 + 12 + 6 = 30 (confirmado por força bruta); 3 × 2 × 2 × 2 × 1 = 24 está errado.
    Clicar num trapézio muda-lhe a cor (sem cor → azul → laranja → verde); conta as pinturas válidas diferentes encontradas.
    Com «Mostrar a solução», «◀ passo / passo ▶» mostra os casos com as pinturas em miniatura (1 = A, 2 = B);
    clicar numa miniatura põe-na na figura.
@@ -17,9 +18,9 @@ SKETCHES['cont-p8'] = function (p, controlos) {
 		tinta: [[29, 78, 216], [234, 88, 12], [22, 140, 40]]
 	};
 	const LETRA = ['A', 'B', 'C'];
-	// pinturas com 1 = A, 2 = B, por caso (0: 3 = A; 1: 3 = C)
-	const MINI = [[[0, 1, 0, 1, 2], [0, 1, 0, 2, 1]], [[0, 1, 2, 0, 1], [0, 1, 2, 0, 2], [0, 1, 2, 1, 2]]];
-	const NPASSOS = 5;     // 0: 1 e 2; 1: 3 = A; 2: 3 = C; 3: total; 4: o erro do 24
+	// pinturas com 1 = A, 2 = B, por caso (0: 3 = A; 1: 3 = C e 4 = A; 2: 3 = C e 4 = B)
+	const MINI = [[[0, 1, 0, 1, 2], [0, 1, 0, 2, 1]], [[0, 1, 2, 0, 1], [0, 1, 2, 0, 2]], [[0, 1, 2, 1, 2]]];
+	const NPASSOS = 6;     // 0: 1 e 2; 1: 3 = A; 2: 3 = C, 4 = A; 3: 3 = C, 4 = B; 4: total; 5: o erro do 24
 	let passo = 0, cxSol, cor = [null, null, null, null, null], achadas = new Set(), minis = [];
 
 	// trapézio k (0 = o de cima), como no TikZ da ficha: topo ±(1,115 + k) em y = −k, base ±(1,47 + k) em y = −k − 1
@@ -121,31 +122,43 @@ SKETCHES['cont-p8'] = function (p, controlos) {
 		if (!sol) return;
 		rot(`passo ${ate + 1} de ${NPASSOS}`, X, y, COR.cinza, 15); y += 28;
 		rot('1: 3 cores (chama-lhe A);  2: 2 cores (B ≠ A).', X, y, COR.texto, 17); y += 24;
-		rot('O 5 depende do 1 e do 4: separa pela cor do 3.', X, y, COR.texto, 17); y += 34;
+		rot('O 5 depende do 1 e do 4: separa pela cor do 3.', X, y, COR.texto, 17); y += 30;
+		// árvore: raiz → 3 = A | 3 = C → (4 = A | 4 = B)
+		const ramo = (x1, y1, x2, y2) => { p.stroke(...COR.claro); p.strokeWeight(2); p.line(x1, y1, x1, y2); p.line(x1, y2, x2, y2); };
+		const yA = y + 14, yC = y + 104, yCA = yC + 34, yCB = yCA + 58;
 		if (ate >= 1) {
-			rot('O 3 tem a cor do 1 (A)', X, y, COR.tinta[0], 18, p.LEFT, p.BOLD); y += 23;
-			rot('4: 2 cores;  5: ≠ 4 e ≠ A ⇒ 1 cor', X + 10, y, COR.cinza, 15); y += 22;
-			rot('3 × 2 × 1 × 2 × 1 = 12', X + 10, y, COR.texto, 18, p.LEFT, p.BOLD);
-			y += 34;
+			ramo(X + 6, y - 6, X + 18, yA);
+			rot('3 = A (a cor do 1)', X + 24, yA, COR.tinta[0], 18, p.LEFT, p.BOLD);
+			rot('4: 2 cores;  5: ≠ 4 e ≠ A ⇒ 1 cor', X + 34, yA + 23, COR.cinza, 15);
+			rot('3 × 2 × 1 × 2 × 1 = 12', X + 34, yA + 46, ate === 1 ? [234, 88, 12] : COR.texto, 18, p.LEFT, p.BOLD);
 		}
 		if (ate >= 2) {
-			rot('O 3 tem a cor que falta (C)', X, y, COR.tinta[2], 18, p.LEFT, p.BOLD); y += 23;
-			rot('4 = A ⇒ 5: 2 cores;  4 = B ⇒ 5: 1 cor', X + 10, y, COR.cinza, 15); y += 22;
-			rot('3 × 2 × 1 × (2 + 1) = 18', X + 10, y, COR.texto, 18, p.LEFT, p.BOLD);
-			y += 36;
+			ramo(X + 6, yA, X + 18, yC);
+			rot('3 = C (a cor que falta): depende do 4', X + 24, yC, COR.tinta[2], 18, p.LEFT, p.BOLD);
+			ramo(X + 30, yC + 10, X + 42, yCA);
+			rot('4 = A  ⇒  5: ≠ A ⇒ 2 cores', X + 48, yCA, COR.texto, 16, p.LEFT, p.BOLD);
+			rot('3 × 2 × 1 × 1 × 2 = 12', X + 58, yCA + 24, ate === 2 ? [234, 88, 12] : COR.texto, 18, p.LEFT, p.BOLD);
 		}
-		if (ate >= 3) { rot('12 + 18 = 30 maneiras', X, y, COR.fim, 24, p.LEFT, p.BOLD); y += 38; }
-		if (ate >= 4) {
+		if (ate >= 3) {
+			ramo(X + 30, yCA, X + 42, yCB);
+			rot('4 = B  ⇒  5: ≠ B e ≠ A ⇒ 1 cor', X + 48, yCB, COR.texto, 16, p.LEFT, p.BOLD);
+			rot('3 × 2 × 1 × 1 × 1 = 6', X + 58, yCB + 24, ate === 3 ? [234, 88, 12] : COR.texto, 18, p.LEFT, p.BOLD);
+		}
+		y = yCB + 66;
+		if (ate >= 4) { rot('12 + 12 + 6 = 30 maneiras', X, y, COR.fim, 24, p.LEFT, p.BOLD); rot('(o ramo 3 = C dá 12 + 6 = 18)', X, y + 26, COR.cinza, 15); y += 60; }
+		if (ate >= 5) {
 			rot('Atenção: 3 × 2 × 2 × 2 × 1 = 24 está errado:', X, y, COR.nao, 17, p.LEFT, p.BOLD); y += 23;
 			rot('se o 4 tiver a cor do 1, o 5 tem 2 cores, não 1.', X, y, COR.nao, 17);
 		}
 		// miniaturas à esquerda, por baixo da figura
 		if (ate >= 1) {
 			rot('As pinturas com 1 = A e 2 = B (clica numa para a pôr na figura):', 40, 452, COR.cinza, 15);
-			rot('3 = A', 40, 500, COR.tinta[0], 17, p.LEFT, p.BOLD);
-			MINI[0].forEach((c, i) => mini(96 + i * 48, 472, c));
-			if (ate >= 2) { rot('3 = C', 230, 500, COR.tinta[2], 17, p.LEFT, p.BOLD); MINI[1].forEach((c, i) => mini(286 + i * 48, 472, c)); }
-			if (ate >= 3) rot('5 pinturas × 6 (3 × 2 cores para o 1 e o 2) = 30', 40, 570, COR.cinza, 15);
+			const G = [['3 = A', COR.tinta[0], 40], ['3 = C, 4 = A', COR.tinta[2], 190], ['3 = C, 4 = B', COR.tinta[2], 340]];
+			for (let g = 0; g < Math.min(ate, 3); g++) {
+				rot(G[g][0], G[g][2], 476, G[g][1], 15, p.LEFT, p.BOLD);
+				MINI[g].forEach((c, i) => mini(G[g][2] + i * 48, 490, c));
+			}
+			if (ate >= 4) rot('5 pinturas × 6 (3 × 2 cores para o 1 e o 2) = 30', 40, 574, COR.cinza, 15);
 		}
 	}
 };
