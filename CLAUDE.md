@@ -60,6 +60,7 @@ Apresentação Reveal.js com problemas de Matemática A (secundário, currículo
 - É vídeo (não interativo): usar só para deduções que se veem de seguida; a exploração continua nos sketches p5 e nas apps.
 
 ## Convenções
+- **Figura em todos os problemas, sempre que possível** (pedido do utilizador, 2026-12-19): SVG inline `.fig-enunciado` desenhado por nós (ou PNG do TikZ das fichas), mesmo que o original não tenha; não pode antecipar a resolução (exemplos neutros). Na Contagem, a 2026-12-19 ganharam figura o 7 (três dados 3 5 2 com a, b, c), o 9 (bolas de 1 a 30, todas iguais) e o 11 (um kit de 12 cápsulas com legenda das cores).
 - **Numeração dos problemas desde 1** dentro de cada tópico (não usar o n.º do manual); alíneas 1.1, 1.2, …
 - **Layout de problema/resumo**: `<section class="sans" data-sketch="...">` com `.problema` = grelha de 2 colunas: `.enunciado` à esquerda, `.animacao` (`.tela` + `.controlos`) à direita. Tudo tem de caber no slide (1600×900).
 - Resumo usa também `class="resumo"` (mesma fonte dos problemas, um pouco maior).
