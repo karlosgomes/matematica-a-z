@@ -1,139 +1,163 @@
 /* =====================================================================
-   Contagem — Problema 13 — Camisolas ao acaso 2
-   (Problem of the Week E, «Random Number Threads 3», CEMC, Universidade de Waterloo, 2026; trabalho final
-   «Camisolas ao acaso» da formação Python N2, ~/PYTHON-N2/trabalho_final/camisolas; pedido do utilizador, 2026-12-18)
-   Verde 1–20, rosa 1–12, azul 1–8; P(soma múltipla de 13).
-   Tabela verde × azul com v + a em cada casa. Fixados v e a, o rosa percorre 12 valores seguidos: há exatamente um
-   que completa v + a até ao múltiplo de 13 seguinte, exceto se v + a = 13 ou 26 (nenhum: precisaria de 0 ou 13).
-   13.1: um rosa, ou nenhum nas 11 casas v + a = 13 ou 26. 13.2: 160 − 11 = 149 pares × 1 rosa = 149 favoráveis,
-   P = 149/1920 ≈ 0,0776; pelas fatias r = k: 12+13+14+15+15+14+13+12+11+10+10+10 = 149.
-   13.3: rosa de 1 a 13 ⇒ cada par tem exatamente um rosa ⇒ P = 160/2080 = 1/13.
-   Clica-se numa casa para escolher o par (v, a); a fatia r = k pinta as casas em que esse rosa serve.
+   Contagem — Problema 13 — O número preferido
+   (Problem of the Week D, «Favourite Number 2», CEMC, Universidade de Waterloo, 2026; pedido do utilizador, 2026-12-19)
+   Números de três algarismos com soma dos algarismos 9: c + d + u = 9, c ≥ 1. Com a = c − 1: a + d + u = 8, tudo ≥ 0.
+   Resolução pedida pelo utilizador (bolas e separadores, fora do programa): 8 bolas e 2 separadores em fila, ¹⁰C₂ = 45;
+   nenhum algarismo passa de 9. P = 1/45. Caixa «Resolução por casos» (no programa): c = 1, …, 9 dá 9 + 8 + … + 1 = 45.
+   Os algarismos mudam com ▲▼; «Ao acaso» escolhe um dos 45; com a solução, a fila de bolas e separadores (clicar num lugar
+   põe ou tira um separador) acompanha o número, e a grelha dos 45 números aparece (clicar num põe-no nos algarismos).
    ===================================================================== */
 SKETCHES['cont-p13'] = function (p, controlos) {
 	const W = 920, H = 600;
-	const V = 20, A = 8, M = 13;
-	const C = 36, X0 = 120, Y0 = 26;                   // casas da tabela
-	const SY = 392, SC = 46, SX0 = 120;               // tira dos números rosa
 	const COR = {
-		verde: [22, 140, 40], rosa: [214, 84, 128], azul: [20, 140, 190],
-		plano: { 13: [240, 140, 30], 26: [176, 104, 216], 39: [224, 64, 60] },
-		vazia: [141, 162, 187], texto: [30, 41, 59], cinza: [100, 116, 139], grelha: [203, 213, 225], sel: [29, 78, 216]
+		texto: [30, 41, 59], cinza: [100, 116, 139], claro: [226, 232, 240], fim: [29, 78, 216], sim: [22, 140, 40], nao: [190, 24, 93],
+		bola: [234, 88, 12], sep: [30, 41, 59], g: [[29, 78, 216], [124, 58, 237], [22, 140, 40]], sel: [234, 88, 12]
 	};
-	let al = 0, sel = { v: 14, a: 5 }, slK, cxFatia, cxSoma, cxSol, itens = [];
-	const botoes = {};
+	const NUMS = []; for (let n = 100; n < 1000; n++) { const c = Math.floor(n / 100), d = Math.floor(n / 10) % 10, u = n % 10; if (c + d + u === 9) NUMS.push([c, d, u]); }
+	const NPASSOS = 5;     // 0: c − 1; 1: bolas e separadores; 2: ¹⁰C₂; 3: nenhum passa de 9 (grelha); 4: P
+	let passo = 0, cxSol, cxCasos, dig = [3, 2, 4], celulas = [];
+
+	const DX0 = 60, DY = 70, DW = 90, DH = 110, DG = 20;
+	const dx = i => DX0 + i * (DW + DG);
+	const FX0 = 40, FY = 330, FS = 40;                    // fila de 10 lugares
+	const soma = () => dig[0] + dig[1] + dig[2];
+	const valido = () => dig[0] >= 1 && soma() === 9;
+	// fila: a = c − 1 bolas, separador, d bolas, separador, u bolas
+	const fila = () => { const a = dig[0] - 1; return [...Array(a).fill(0), 1, ...Array(dig[1]).fill(0), 1, ...Array(dig[2]).fill(0)]; };
+	const deFila = f => { const s = f.map((v, i) => v ? i : -1).filter(i => i >= 0); return [s[0] + 1, s[1] - s[0] - 1, 9 - s[1]]; };
 
 	p.setup = function () {
 		const cv = p.createCanvas(W, H).elt;
 		p.textFont('Source Sans Pro');
-		cxSoma = UT.caixa(p, controlos, 'Mostrar v + a', true);
-		cxFatia = UT.caixa(p, controlos, 'Fatia: rosa fixo', false);
-		slK = UT.slider(p, controlos, 'rosa', 1, 12, 1, 1);
+		UT.botao(p, controlos, '🎲 Ao acaso', () => { dig = [...NUMS[Math.floor(Math.random() * NUMS.length)]]; }, 'atalho');
 		UT.quebra(p, controlos);
-		for (const a of [1, 2, 3]) botoes[a] = UT.botao(p, controlos, `13.${a}`, () => escolher(al === a ? 0 : a), 'atalho');
-		UT.quebra(p, controlos);
+		UT.botao(p, controlos, '◀ passo', () => { passo = Math.max(0, passo - 1); }, 'atalho');
+		UT.botao(p, controlos, 'passo ▶', () => { passo = Math.min(NPASSOS - 1, passo + 1); }, 'atalho');
 		cxSol = UT.caixa(p, controlos, 'Mostrar a solução', false);
-		itens = [...controlos.closest('section').querySelectorAll('ul.condicoes li')];
-		escolher(0);
-		// clicar numa casa escolhe o par (v, a); o Reveal escala o slide, por isso converte-se pelo retângulo do canvas
+		cxCasos = UT.caixa(p, controlos, 'Resolução por casos', false);
+		cxSol.changed(() => { if (!cxSol.checked()) passo = 0; else cxCasos.checked(false); });
+		cxCasos.changed(() => { if (cxCasos.checked()) { cxSol.checked(false); passo = 0; } });
 		const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
+		const alvo = (x, y) => {
+			for (let i = 0; i < 3; i++) if (x >= dx(i) && x <= dx(i) + DW && y >= DY - 34 && y <= DY + DH + 34) return { i, sobe: y < DY + DH / 2 };
+			if (filaVisivel() && valido()) for (let k = 0; k < 10; k++) if (Math.abs(x - (FX0 + k * FS + FS / 2)) < FS / 2 && Math.abs(y - FY) < 26) return { k };
+			for (const c of celulas) if (x >= c.x && x <= c.x + c.w && y >= c.y && y <= c.y + c.h) return { n: c.n };
+			return null;
+		};
 		cv.addEventListener('pointerdown', e => {
-			const [x, y] = pos(e), c = casa(x, y);
-			if (!c) return;
-			sel = c; e.stopPropagation(); e.preventDefault(); p.redraw();
+			const a = alvo(...pos(e)); if (!a) return;
+			if (a.n) dig = [...a.n];
+			else if (a.k !== undefined) {           // tocar num lugar: o separador mais perto passa para aqui (ficam sempre 2)
+				const f = fila(); if (!f[a.k]) {
+					const s = f.map((v, i) => v ? i : -1).filter(i => i >= 0);
+					const mais = Math.abs(s[0] - a.k) <= Math.abs(s[1] - a.k) ? 0 : 1;
+					f[s[mais]] = 0; f[a.k] = 1; dig = deFila(f);
+				}
+			} else {
+				const lo = a.i === 0 ? 1 : 0;
+				dig[a.i] = a.sobe ? (dig[a.i] === 9 ? lo : dig[a.i] + 1) : (dig[a.i] === lo ? 9 : dig[a.i] - 1);
+			}
+			e.stopPropagation(); e.preventDefault(); p.redraw();
 		});
-		cv.addEventListener('pointermove', e => { const [x, y] = pos(e); cv.style.cursor = casa(x, y) ? 'pointer' : 'default'; });
+		cv.addEventListener('pointermove', e => { cv.style.cursor = alvo(...pos(e)) ? 'pointer' : 'default'; });
 		['touchstart', 'touchmove'].forEach(t => cv.addEventListener(t, e => e.stopPropagation(), { passive: true }));
 	};
+	const filaVisivel = () => cxSol.checked() && passo >= 1;
 
-	function escolher(a) {
-		al = a;
-		Object.entries(botoes).forEach(([k, b]) => +k === al ? b.removeClass('atalho') : b.addClass('atalho'));
-		itens.forEach((li, i) => { li.classList.toggle('atual', al === i + 1); li.classList.toggle('outra', al !== 0 && al !== i + 1); });
-		slK.elt.max = R();
-		if (slK.value() > R()) slK.value(R());
-	}
-	const R = () => al === 3 ? 13 : 12;                  // 13.3: rosa de 1 a 13
-	const cx = v => X0 + (v - 1) * C, cy = a => Y0 + (A - a) * C;   // azul cresce para cima
-	function casa(x, y) {
-		const v = Math.floor((x - X0) / C) + 1, a = A - Math.floor((y - Y0) / C);
-		return v >= 1 && v <= V && a >= 1 && a <= A ? { v, a } : null;
-	}
-	const rosaQueServe = s => { for (let r = 1; r <= R(); r++) if ((s + r) % M === 0) return r; return 0; };
-	const sol = () => cxSol.checked();
-
-	function rot(txt, x, y, cor = COR.texto, tam = 17, ah = p.LEFT, estilo = p.NORMAL) {
-		p.noStroke(); p.fill(...cor); p.textSize(tam); p.textStyle(estilo); p.textAlign(ah, p.CENTER); p.text(txt, x, y);
+	function rot(txt, x, y, c = COR.texto, tam = 18, ah = p.LEFT, estilo = p.NORMAL) {
+		p.noStroke(); p.fill(...c); p.textSize(tam); p.textStyle(estilo); p.textAlign(ah, p.CENTER); p.text(txt, x, y);
 	}
 
 	p.draw = function () {
 		p.background(255);
-		tabela();
-		tira();
-		textos();
+		const sol = cxSol.checked(), casos = cxCasos.checked(), ate = sol ? passo : 0;
+		controlos.querySelectorAll('button').forEach(b => { if (/passo/.test(b.textContent)) b.disabled = !sol; });
+		celulas = [];
+		algarismos();
+		if (filaVisivel()) desenhaFila();
+		else rot('Muda os algarismos com as setas ▲ ▼ ou escolhe um número ao acaso.', DX0, FY, COR.cinza, 16);
+		if (sol) lado(ate); else if (casos) ladoCasos(); else rot('Quantos números de três algarismos têm soma 9?', 470, 60, COR.texto, 19, p.LEFT, p.BOLD);
+		if ((sol && ate >= 3) || casos) grelha(casos);
 	};
 
-	function tabela() {
-		const k = slK.value(), fatia = cxFatia.checked();
-		for (let v = 1; v <= V; v++) for (let a = 1; a <= A; a++) {
-			const s = v + a, x = cx(v), y = cy(a);
-			let f = [255, 255, 255];
-			if (sol() && al !== 3 && !rosaQueServe(s)) f = COR.vazia;
-			if (fatia && (s + k) % M === 0) f = COR.plano[s + k];
-			p.fill(...f); p.stroke(...COR.grelha); p.strokeWeight(1); p.rect(x, y, C, C);
-			if (cxSoma.checked()) rot(s, x + C / 2, y + C / 2, f[0] === 255 ? COR.cinza : [255, 255, 255], 14, p.CENTER);
+	function algarismos() {
+		const nomes = ['centenas', 'dezenas', 'unidades'];
+		for (let i = 0; i < 3; i++) {
+			const x = dx(i), m = x + DW / 2;
+			p.fill(255); p.stroke(...COR.g[i]); p.strokeWeight(2.5); p.rect(x, DY, DW, DH, 8);
+			rot(dig[i], m, DY + DH / 2 + 2, COR.g[i], 72, p.CENTER, p.BOLD);
+			p.noStroke(); p.fill(...COR.cinza);
+			p.triangle(m, DY - 26, m - 12, DY - 8, m + 12, DY - 8);
+			p.triangle(m, DY + DH + 26, m - 12, DY + DH + 8, m + 12, DY + DH + 8);
+			rot(nomes[i], m, DY + DH + 44, COR.g[i], 14, p.CENTER);
 		}
-		// casa escolhida
-		p.noFill(); p.stroke(...COR.sel); p.strokeWeight(3.5); p.rect(cx(sel.v) + 1.5, cy(sel.a) + 1.5, C - 3, C - 3);
-		// eixos
-		for (let v = 1; v <= V; v++) if (v === 1 || v % 5 === 0) rot(v, cx(v) + C / 2, Y0 + A * C + 13, COR.verde, 15, p.CENTER);
-		for (let a = 1; a <= A; a++) rot(a, X0 - 12, cy(a) + C / 2, COR.azul, 15, p.RIGHT);
-		rot('verde, v', X0 + V * C / 2, Y0 + A * C + 32, COR.verde, 17, p.CENTER, p.BOLD);
-		p.push(); p.translate(X0 - 44, Y0 + A * C / 2); p.rotate(-Math.PI / 2); rot('azul, a', 0, 0, COR.azul, 17, p.CENTER, p.BOLD); p.pop();
-		if (fatia) {
-			const lin = [];
-			for (let s = M; s <= V + A + R(); s += M) { const t = s - k; if (t >= 2 && t <= V + A) lin.push(t); }
-			let n = 0;
-			for (let v = 1; v <= V; v++) for (let a = 1; a <= A; a++) if ((v + a + k) % M === 0) n++;
-			rot(`rosa = ${k}:  v + a = ${lin.join(' ou ')}  →  ${n} casa${n === 1 ? '' : 's'}`, X0 + V * C + 0, Y0 - 13, COR.rosa, 16, p.RIGHT, p.BOLD);
-		}
+		const ok = valido();
+		rot(`${dig.join(' + ')} = ${soma()}`, DX0, 278, COR.texto, 22);
+		rot(ok ? 'soma 9 ✓' : 'soma ≠ 9', DX0 + 200, 278, ok ? COR.sim : COR.nao, 20, p.LEFT, p.BOLD);
 	}
 
-	function tira() {             // os números rosa para o par escolhido
-		const s = sel.v + sel.a, r0 = rosaQueServe(s), k = slK.value(), fatia = cxFatia.checked();
-		rot(`verde ${sel.v} + azul ${sel.a} = ${s}`, X0, SY - 22, COR.texto, 17, p.LEFT, p.BOLD);
-		rot('rosa', X0 - 12, SY + SC / 2, COR.rosa, 17, p.RIGHT, p.BOLD);
-		for (let r = 1; r <= R(); r++) {
-			const x = SX0 + (r - 1) * SC, bom = (s + r) % M === 0;
-			p.fill(...(bom ? COR.plano[s + r] : [255, 255, 255])); p.stroke(...COR.grelha); p.strokeWeight(1);
-			p.rect(x, SY, SC, SC);
-			if (fatia && r === k) { p.noFill(); p.stroke(...COR.rosa); p.strokeWeight(3); p.rect(x + 1.5, SY + 1.5, SC - 3, SC - 3); }
-			rot(r, x + SC / 2, SY + SC / 2 - 7, bom ? [255, 255, 255] : COR.rosa, 17, p.CENTER, p.BOLD);
-			rot(`${s + r}`, x + SC / 2, SY + SC / 2 + 11, bom ? [255, 255, 255] : COR.cinza, 12, p.CENTER);
+	function desenhaFila() {
+		if (!valido()) { rot('Este número não tem soma 9: não há fila.', FX0, FY, COR.nao, 16); return; }
+		const f = fila(), s = f.map((v, i) => v ? i : -1).filter(i => i >= 0);
+		const grupo = k => k < s[0] ? 0 : k < s[1] ? 1 : 2;
+		for (let k = 0; k < 10; k++) {
+			const x = FX0 + k * FS + FS / 2;
+			if (f[k]) { p.stroke(...COR.sep); p.strokeWeight(5); p.line(x, FY - 22, x, FY + 22); }
+			else { p.noStroke(); p.fill(...COR.g[grupo(k)]); p.circle(x, FY, 26); }
+			if (passo >= 2) rot(k + 1, x, FY + 36, COR.cinza, 12, p.CENTER);
 		}
-		rot('soma', SX0 + R() * SC + 8, SY + SC / 2 + 11, COR.cinza, 13);
-		const msg = r0 ? `o rosa ${r0} completa até ${s + r0}` : `nenhum rosa serve: seria preciso 0 ou ${R() + 1}`;
-		rot(msg, SX0, SY + SC + 20, r0 ? COR.texto : COR.vazia, 16, p.LEFT, p.BOLD);
+		const t = `${dig[0] - 1} bola${dig[0] - 1 === 1 ? '' : 's'} | ${dig[1]} bola${dig[1] === 1 ? '' : 's'} | ${dig[2]} bola${dig[2] === 1 ? '' : 's'}   →   c − 1 = ${dig[0] - 1}, d = ${dig[1]}, u = ${dig[2]}`;
+		rot(t, FX0, FY + (passo >= 2 ? 60 : 42), COR.texto, 15);
 	}
 
-	function textos() {
-		const y = 494;
-		if (!sol()) { rot('Clica numa casa para escolher o verde e o azul.', 20, y, COR.cinza, 16); return; }
-		if (al === 0) { rot('Escolhe uma alínea.', 20, y, COR.cinza, 17); return; }
+	function lado(ate) {
+		const X = 470;
+		let y = 50;
+		rot('Quantos números de três algarismos têm soma 9?', X, y, COR.texto, 19, p.LEFT, p.BOLD); y += 30;
+		rot(`passo ${ate + 1} de ${NPASSOS}`, X, y, COR.cinza, 15); y += 28;
 		const L = [];
-		if (al === 1) {
-			L.push('Fixados v e a, o rosa percorre 12 números seguidos; a soma vai de v + a + 1 a v + a + 12.');
-			L.push('Em 13 números seguidos há exatamente um múltiplo de 13; aqui falta só v + a.');
-			L.push('Logo há exatamente um rosa, exceto se v + a for 13 ou 26: aí, nenhum (as 11 casas a cinzento-azulado).');
-		} else if (al === 2) {
-			L.push('Pares (v, a): 20 × 8 = 160. Sem rosa: 11 (v + a = 13 ou 26). Com exatamente um rosa: 160 − 11 = 149.');
-			L.push('Casos favoráveis: 149 × 1 = 149. Casos possíveis: 20 × 12 × 8 = 1920.');
-			L.push('P = 149/1920 ≈ 0,0776.   Pelas fatias: 12 + 13 + 14 + 15 + 15 + 14 + 13 + 12 + 11 + 10 + 10 + 10 = 149.');
-		} else {
-			L.push('Com o rosa de 1 a 13, a soma percorre 13 números seguidos: há sempre exatamente um múltiplo de 13.');
-			L.push('Cada um dos 160 pares (v, a) tem um rosa favorável: 160 favoráveis em 20 × 13 × 8 = 2080.');
-			L.push('P = 160/2080 = 1/13, sejam quais forem os valores máximos do verde e do azul.');
+		L.push(['Sejam c, d e u os algarismos: c + d + u = 9, com c ≥ 1.', COR.texto]);
+		L.push(['Tira-se 1 às centenas: c − 1 + d + u = 8, tudo ≥ 0.', COR.texto]);
+		if (ate >= 1) { L.push(['', 0]); L.push(['Cada número é uma fila de 8 bolas e 2 separadores:', COR.texto]);
+			L.push(['bolas antes, entre e depois dos separadores', COR.cinza]); L.push(['= c − 1, d e u (clica num lugar da fila).', COR.cinza]); }
+		if (ate >= 2) { L.push(['', 0]); L.push(['Escolhem-se os 2 lugares dos separadores', COR.texto]); L.push(['entre os 10: ¹⁰C₂ = 45 filas.', COR.texto]); }
+		if (ate >= 3) { L.push(['', 0]); L.push(['Nenhum algarismo passa de 9 (c − 1, d, u ≤ 8):', COR.texto]); L.push(['servem os 45 (todos em baixo).', COR.texto]); }
+		for (const [t, c] of L) { if (c) rot(t, X, y, c, 16); y += t ? 22 : 10; }
+		if (ate >= 4) {
+			y += 14;
+			rot('Vinnie escreve um dos 45, ao acaso:', X, y, COR.texto, 17); y += 34;
+			rot('P = 1/45', X, y, COR.fim, 26, p.LEFT, p.BOLD); y += 30;
+			rot('(bolas e separadores: fora do programa; ver «Resolução por casos»)', X, y, COR.cinza, 13);
 		}
-		L.forEach((t, i) => rot(t, 20, y + i * 30, COR.texto, 17));
+	}
+
+	function ladoCasos() {
+		const X = 470;
+		let y = 50;
+		rot('Resolução por casos', X, y, COR.texto, 19, p.LEFT, p.BOLD); y += 30;
+		rot('Separa-se pelo algarismo das centenas, c (de 1 a 9).', X, y, COR.texto, 16); y += 22;
+		rot('d + u = 9 − c: há 10 − c maneiras (de d = 0 a d = 9 − c).', X, y, COR.texto, 16); y += 32;
+		for (let c = 1; c <= 9; c++) {
+			const col = (c - 1) % 3, lin = Math.floor((c - 1) / 3);
+			rot(`c = ${c}: ${10 - c}`, X + col * 140, y + lin * 26, c === dig[0] ? COR.sel : COR.texto, 17, p.LEFT, c === dig[0] ? p.BOLD : p.NORMAL);
+		}
+		y += 3 * 26 + 14;
+		rot('9 + 8 + 7 + … + 1 = 45', X, y, COR.texto, 20, p.LEFT, p.BOLD); y += 36;
+		rot('P = 1/45', X, y, COR.fim, 26, p.LEFT, p.BOLD);
+	}
+
+	function grelha(porCasos) {
+		const X0 = 22, Y0 = 444, CW = 58, CH = 38;
+		rot(porCasos ? 'Os 45 números (uma linha por algarismo das centenas):' : 'Os 45 números (clica num para o pôr em cima):', X0, Y0 - 18, COR.cinza, 14);
+		NUMS.forEach(([c, d, u], k) => {
+			// por casos: coluna = c; sem casos: 15 colunas
+			let x, y, w = CW - 6, h = CH - 8;
+			if (porCasos) { const i = NUMS.slice(0, k).filter(n => n[0] === c).length; x = X0 + i * 88; y = Y0 + (c - 1) * 18.5 - 6; w = 80; h = 17; }
+			else { x = X0 + (k % 15) * CW; y = Y0 + Math.floor(k / 15) * CH; }
+			const atual = c === dig[0] && d === dig[1] && u === dig[2];
+			p.fill(atual ? [255, 237, 213] : 255); p.stroke(...(atual ? COR.sel : COR.claro)); p.strokeWeight(atual ? 2.5 : 1.2); p.rect(x, y, w, h, 4);
+			rot(`${c}${d}${u}`, x + w / 2, y + h / 2 + 1, atual ? COR.sel : COR.texto, porCasos ? 13 : 17, p.CENTER, atual ? p.BOLD : p.NORMAL);
+			celulas.push({ x, y, w, h, n: [c, d, u] });
+		});
 	}
 };
