@@ -1,139 +1,148 @@
 /* =====================================================================
-   Contagem — Problema 15 — Camisolas ao acaso 2
-   (Problem of the Week E, «Random Number Threads 3», CEMC, Universidade de Waterloo, 2026; trabalho final
-   «Camisolas ao acaso» da formação Python N2, ~/PYTHON-N2/trabalho_final/camisolas; pedido do utilizador, 2026-12-18)
-   Verde 1–20, rosa 1–12, azul 1–8; P(soma múltipla de 13).
-   Tabela verde × azul com v + a em cada casa. Fixados v e a, o rosa percorre 12 valores seguidos: há exatamente um
-   que completa v + a até ao múltiplo de 13 seguinte, exceto se v + a = 13 ou 26 (nenhum: precisaria de 0 ou 13).
-   15.1: um rosa, ou nenhum nas 11 casas v + a = 13 ou 26. 15.2: 160 − 11 = 149 pares × 1 rosa = 149 favoráveis,
-   P = 149/1920 ≈ 0,0776; pelas fatias r = k: 12+13+14+15+15+14+13+12+11+10+10+10 = 149.
-   15.3: rosa de 1 a 13 ⇒ cada par tem exatamente um rosa ⇒ P = 160/2080 = 1/13.
-   Clica-se numa casa para escolher o par (v, a); a fatia r = k pinta as casas em que esse rosa serve.
+   Contagem — Problema 15 — Quadrados no octógono
+   (Problem of the Week E, «Octosquares?», CEMC, Universidade de Waterloo, 2024; pedido do utilizador, 2026-12-21)
+   Vértices de um octógono regular rotulados ao acaso com A, …, H. P(ABCD é um quadrado)?
+   Só importam os lugares de A, B, C, D: ⁸A₄ = 1680. Favoráveis: quadrado (2) × lugar de A nesse quadrado (4) × sentido (2) = 16.
+   P = 16/1680 = 1/105 (confirmado por força bruta). Caixa «Contando todos os rótulos»: 16 × 4! = 384 em 8! = 40 320 ⇒ 1/105.
+   Animação: octógono com os rótulos; clicar num vértice e depois noutro troca os rótulos; «🎲 Rotular ao acaso»; «Rotular 10 000 vezes»
+   (frequência relativa); a figura A → B → C → D → A desenhada a laranja, «é um quadrado ✓» ou não. Com a solução, os 2 quadrados,
+   os 16 lugares favoráveis em miniatura (clicar põe essa rotulação) e as contas.
    ===================================================================== */
 SKETCHES['cont-p15'] = function (p, controlos) {
 	const W = 920, H = 600;
-	const V = 20, A = 8, M = 13;
-	const C = 36, X0 = 120, Y0 = 26;                   // casas da tabela
-	const SY = 392, SC = 46, SX0 = 120;               // tira dos números rosa
 	const COR = {
-		verde: [22, 140, 40], rosa: [214, 84, 128], azul: [20, 140, 190],
-		plano: { 13: [240, 140, 30], 26: [176, 104, 216], 39: [224, 64, 60] },
-		vazia: [141, 162, 187], texto: [30, 41, 59], cinza: [100, 116, 139], grelha: [203, 213, 225], sel: [29, 78, 216]
+		texto: [30, 41, 59], cinza: [100, 116, 139], claro: [226, 232, 240], oct: [124, 58, 237], fundo: [243, 238, 255],
+		abcd: [234, 88, 12], sq: [[29, 78, 216], [22, 140, 40]], fim: [29, 78, 216], sim: [22, 140, 40], nao: [190, 24, 93], sel: [234, 88, 12]
 	};
-	let al = 0, sel = { v: 14, a: 5 }, slK, cxFatia, cxSoma, cxSol, itens = [];
-	const botoes = {};
+	const LET = 'ABCDEFGH';
+	const NPASSOS = 4;     // 0: casos possíveis ⁸A₄; 1: os 2 quadrados; 2: 16 favoráveis; 3: P
+	let passo = 0, cxSol, cxTodos, rot8 = [...'ABCDEFGH'], escolhido = -1, sim = 0, simOk = 0, minis = [];
+	// rot8[k] = letra no vértice k (0 = em cima à esquerda, sentido dos ponteiros do relógio)
+	const OX = 220, OY = 230, OR = 150;
+	const vert = (k, cx = OX, cy = OY, r = OR) => { const a = (112.5 - 45 * k) * Math.PI / 180; return { x: cx + r * Math.cos(a), y: cy - r * Math.sin(a) }; };
+	const lugar = (letra, rr = rot8) => rr.indexOf(letra);
+	const eQuadrado = (rr = rot8) => {
+		const q = [...'ABCD'].map(l => lugar(l, rr));
+		return q.every((v, i) => [2, 6].includes(((q[(i + 1) % 4] - v) % 8 + 8) % 8));
+	};
+	// as 16 posições favoráveis de (A, B, C, D)
+	const FAV = [];
+	for (const s of [0, 1]) for (let i = 0; i < 4; i++) for (const sent of [1, -1]) FAV.push([0, 1, 2, 3].map(j => (s + 2 * (((i + sent * j) % 4 + 4) % 4)) % 8));
 
 	p.setup = function () {
 		const cv = p.createCanvas(W, H).elt;
 		p.textFont('Source Sans Pro');
-		cxSoma = UT.caixa(p, controlos, 'Mostrar v + a', true);
-		cxFatia = UT.caixa(p, controlos, 'Fatia: rosa fixo', false);
-		slK = UT.slider(p, controlos, 'rosa', 1, 12, 1, 1);
+		UT.botao(p, controlos, '🎲 Rotular ao acaso', () => { rot8 = baralha(); escolhido = -1; }, 'atalho');
+		UT.botao(p, controlos, 'Rotular 10 000 vezes', () => { for (let i = 0; i < 10000; i++) { sim++; if (eQuadrado(baralha())) simOk++; } }, 'atalho');
+		UT.botao(p, controlos, 'Recomeçar', () => { sim = 0; simOk = 0; rot8 = [...'ABCDEFGH']; escolhido = -1; }, 'atalho');
 		UT.quebra(p, controlos);
-		for (const a of [1, 2, 3]) botoes[a] = UT.botao(p, controlos, `15.${a}`, () => escolher(al === a ? 0 : a), 'atalho');
-		UT.quebra(p, controlos);
+		UT.botao(p, controlos, '◀ passo', () => { passo = Math.max(0, passo - 1); }, 'atalho');
+		UT.botao(p, controlos, 'passo ▶', () => { passo = Math.min(NPASSOS - 1, passo + 1); }, 'atalho');
 		cxSol = UT.caixa(p, controlos, 'Mostrar a solução', false);
-		itens = [...controlos.closest('section').querySelectorAll('ul.condicoes li')];
-		escolher(0);
-		// clicar numa casa escolhe o par (v, a); o Reveal escala o slide, por isso converte-se pelo retângulo do canvas
+		cxTodos = UT.caixa(p, controlos, 'Contando todos os rótulos', false);
+		cxSol.changed(() => { if (!cxSol.checked()) passo = 0; else cxTodos.checked(false); });
+		cxTodos.changed(() => { if (cxTodos.checked()) { cxSol.checked(false); passo = 0; } });
 		const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
+		const alvo = (x, y) => {
+			for (let k = 0; k < 8; k++) { const v = vert(k, OX, OY, OR + 26); if (Math.hypot(x - v.x, y - v.y) < 24) return { k }; }
+			for (const m of minis) if (Math.hypot(x - m.x, y - m.y) < m.r + 6) return { m: m.q };
+			return null;
+		};
 		cv.addEventListener('pointerdown', e => {
-			const [x, y] = pos(e), c = casa(x, y);
-			if (!c) return;
-			sel = c; e.stopPropagation(); e.preventDefault(); p.redraw();
+			const a = alvo(...pos(e)); if (!a) { escolhido = -1; return; }
+			if (a.m) {                   // pôr essa rotulação favorável (as outras letras pela ordem que sobra)
+				const r = Array(8).fill(null); a.m.forEach((v, j) => { r[v] = 'ABCD'[j]; });
+				const resto = [...'EFGH']; for (let k = 0; k < 8; k++) if (!r[k]) r[k] = resto.shift();
+				rot8 = r; escolhido = -1;
+			} else if (escolhido < 0) escolhido = a.k;
+			else { if (escolhido !== a.k) [rot8[escolhido], rot8[a.k]] = [rot8[a.k], rot8[escolhido]]; escolhido = -1; }
+			e.stopPropagation(); e.preventDefault(); p.redraw();
 		});
-		cv.addEventListener('pointermove', e => { const [x, y] = pos(e); cv.style.cursor = casa(x, y) ? 'pointer' : 'default'; });
+		cv.addEventListener('pointermove', e => { cv.style.cursor = alvo(...pos(e)) ? 'pointer' : 'default'; });
 		['touchstart', 'touchmove'].forEach(t => cv.addEventListener(t, e => e.stopPropagation(), { passive: true }));
 	};
+	function baralha() { const r = [...LET]; for (let i = 7; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [r[i], r[j]] = [r[j], r[i]]; } return r; }
 
-	function escolher(a) {
-		al = a;
-		Object.entries(botoes).forEach(([k, b]) => +k === al ? b.removeClass('atalho') : b.addClass('atalho'));
-		itens.forEach((li, i) => { li.classList.toggle('atual', al === i + 1); li.classList.toggle('outra', al !== 0 && al !== i + 1); });
-		slK.elt.max = R();
-		if (slK.value() > R()) slK.value(R());
-	}
-	const R = () => al === 3 ? 13 : 12;                  // 15.3: rosa de 1 a 13
-	const cx = v => X0 + (v - 1) * C, cy = a => Y0 + (A - a) * C;   // azul cresce para cima
-	function casa(x, y) {
-		const v = Math.floor((x - X0) / C) + 1, a = A - Math.floor((y - Y0) / C);
-		return v >= 1 && v <= V && a >= 1 && a <= A ? { v, a } : null;
-	}
-	const rosaQueServe = s => { for (let r = 1; r <= R(); r++) if ((s + r) % M === 0) return r; return 0; };
-	const sol = () => cxSol.checked();
-
-	function rot(txt, x, y, cor = COR.texto, tam = 17, ah = p.LEFT, estilo = p.NORMAL) {
-		p.noStroke(); p.fill(...cor); p.textSize(tam); p.textStyle(estilo); p.textAlign(ah, p.CENTER); p.text(txt, x, y);
+	function rot(txt, x, y, c = COR.texto, tam = 18, ah = p.LEFT, estilo = p.NORMAL) {
+		p.noStroke(); p.fill(...c); p.textSize(tam); p.textStyle(estilo); p.textAlign(ah, p.CENTER); p.text(txt, x, y);
 	}
 
 	p.draw = function () {
 		p.background(255);
-		tabela();
-		tira();
-		textos();
+		const sol = cxSol.checked(), todos = cxTodos.checked(), ate = sol ? passo : -1;
+		controlos.querySelectorAll('button').forEach(b => { if (/passo/.test(b.textContent)) b.disabled = !sol; });
+		minis = [];
+		octogono(ate);
+		estado();
+		if (sol) lado(ate); else if (todos) ladoTodos(); else rot('A figura ABCD é um quadrado?', 470, 60, COR.texto, 19, p.LEFT, p.BOLD);
+		if (sol && ate >= 2) miniaturas();
 	};
 
-	function tabela() {
-		const k = slK.value(), fatia = cxFatia.checked();
-		for (let v = 1; v <= V; v++) for (let a = 1; a <= A; a++) {
-			const s = v + a, x = cx(v), y = cy(a);
-			let f = [255, 255, 255];
-			if (sol() && al !== 3 && !rosaQueServe(s)) f = COR.vazia;
-			if (fatia && (s + k) % M === 0) f = COR.plano[s + k];
-			p.fill(...f); p.stroke(...COR.grelha); p.strokeWeight(1); p.rect(x, y, C, C);
-			if (cxSoma.checked()) rot(s, x + C / 2, y + C / 2, f[0] === 255 ? COR.cinza : [255, 255, 255], 14, p.CENTER);
+	function octogono(ate) {
+		p.fill(...COR.fundo); p.stroke(...COR.oct); p.strokeWeight(2.5);
+		p.beginShape(); for (let k = 0; k < 8; k++) { const v = vert(k); p.vertex(v.x, v.y); } p.endShape(p.CLOSE);
+		if (ate >= 1) for (const s of [0, 1]) {        // os dois quadrados de vértices alternados
+			p.noFill(); p.stroke(...COR.sq[s], 170); p.strokeWeight(2); p.drawingContext.setLineDash([7, 6]);
+			p.beginShape(); for (let i = 0; i < 4; i++) { const v = vert(s + 2 * i); p.vertex(v.x, v.y); } p.endShape(p.CLOSE);
+			p.drawingContext.setLineDash([]);
 		}
-		// casa escolhida
-		p.noFill(); p.stroke(...COR.sel); p.strokeWeight(3.5); p.rect(cx(sel.v) + 1.5, cy(sel.a) + 1.5, C - 3, C - 3);
-		// eixos
-		for (let v = 1; v <= V; v++) if (v === 1 || v % 5 === 0) rot(v, cx(v) + C / 2, Y0 + A * C + 13, COR.verde, 15, p.CENTER);
-		for (let a = 1; a <= A; a++) rot(a, X0 - 12, cy(a) + C / 2, COR.azul, 15, p.RIGHT);
-		rot('verde, v', X0 + V * C / 2, Y0 + A * C + 32, COR.verde, 17, p.CENTER, p.BOLD);
-		p.push(); p.translate(X0 - 44, Y0 + A * C / 2); p.rotate(-Math.PI / 2); rot('azul, a', 0, 0, COR.azul, 17, p.CENTER, p.BOLD); p.pop();
-		if (fatia) {
-			const lin = [];
-			for (let s = M; s <= V + A + R(); s += M) { const t = s - k; if (t >= 2 && t <= V + A) lin.push(t); }
-			let n = 0;
-			for (let v = 1; v <= V; v++) for (let a = 1; a <= A; a++) if ((v + a + k) % M === 0) n++;
-			rot(`rosa = ${k}:  v + a = ${lin.join(' ou ')}  →  ${n} casa${n === 1 ? '' : 's'}`, X0 + V * C + 0, Y0 - 13, COR.rosa, 16, p.RIGHT, p.BOLD);
+		// A → B → C → D → A
+		p.noFill(); p.stroke(...COR.abcd); p.strokeWeight(4);
+		p.beginShape(); for (const l of 'ABCD') { const v = vert(lugar(l)); p.vertex(v.x, v.y); } p.endShape(p.CLOSE);
+		for (let k = 0; k < 8; k++) {
+			const v = vert(k), t = vert(k, OX, OY, OR + 26), l = rot8[k], abcd = 'ABCD'.includes(l);
+			p.noStroke(); p.fill(...(abcd ? COR.abcd : COR.oct)); p.circle(v.x, v.y, 9);
+			if (k === escolhido) { p.noFill(); p.stroke(...COR.sel); p.strokeWeight(3); p.circle(t.x, t.y, 38); }
+			rot(l, t.x, t.y + 1, abcd ? COR.abcd : COR.texto, 24, p.CENTER, p.ITALIC);
 		}
 	}
 
-	function tira() {             // os números rosa para o par escolhido
-		const s = sel.v + sel.a, r0 = rosaQueServe(s), k = slK.value(), fatia = cxFatia.checked();
-		rot(`verde ${sel.v} + azul ${sel.a} = ${s}`, X0, SY - 22, COR.texto, 17, p.LEFT, p.BOLD);
-		rot('rosa', X0 - 12, SY + SC / 2, COR.rosa, 17, p.RIGHT, p.BOLD);
-		for (let r = 1; r <= R(); r++) {
-			const x = SX0 + (r - 1) * SC, bom = (s + r) % M === 0;
-			p.fill(...(bom ? COR.plano[s + r] : [255, 255, 255])); p.stroke(...COR.grelha); p.strokeWeight(1);
-			p.rect(x, SY, SC, SC);
-			if (fatia && r === k) { p.noFill(); p.stroke(...COR.rosa); p.strokeWeight(3); p.rect(x + 1.5, SY + 1.5, SC - 3, SC - 3); }
-			rot(r, x + SC / 2, SY + SC / 2 - 7, bom ? [255, 255, 255] : COR.rosa, 17, p.CENTER, p.BOLD);
-			rot(`${s + r}`, x + SC / 2, SY + SC / 2 + 11, bom ? [255, 255, 255] : COR.cinza, 12, p.CENTER);
-		}
-		rot('soma', SX0 + R() * SC + 8, SY + SC / 2 + 11, COR.cinza, 13);
-		const msg = r0 ? `o rosa ${r0} completa até ${s + r0}` : `nenhum rosa serve: seria preciso 0 ou ${R() + 1}`;
-		rot(msg, SX0, SY + SC + 20, r0 ? COR.texto : COR.vazia, 16, p.LEFT, p.BOLD);
+	function estado() {
+		const ok = eQuadrado();
+		rot('A → B → C → D → A:', 30, 440, COR.texto, 18);
+		rot(ok ? 'é um quadrado ✓' : 'não é um quadrado', 200, 440, ok ? COR.sim : COR.nao, 18, p.LEFT, p.BOLD);
+		rot(escolhido < 0 ? 'Clica num vértice e depois noutro para trocar os rótulos.' : 'Agora clica no vértice com que queres trocar.', 30, 470, COR.cinza, 15);
+		if (sim) rot(`rotulações ao acaso: ${sim.toLocaleString('pt-PT')} · quadrados: ${simOk} · frequência relativa ${UT.fmt(simOk / sim, 4)}`, 30, 500, COR.texto, 15);
 	}
 
-	function textos() {
-		const y = 494;
-		if (!sol()) { rot('Clica numa casa para escolher o verde e o azul.', 20, y, COR.cinza, 16); return; }
-		if (al === 0) { rot('Escolhe uma alínea.', 20, y, COR.cinza, 17); return; }
-		const L = [];
-		if (al === 1) {
-			L.push('Fixados v e a, o rosa percorre 12 números seguidos; a soma vai de v + a + 1 a v + a + 12.');
-			L.push('Em 13 números seguidos há exatamente um múltiplo de 13; aqui falta só v + a.');
-			L.push('Logo há exatamente um rosa, exceto se v + a for 13 ou 26: aí, nenhum (as 11 casas a cinzento-azulado).');
-		} else if (al === 2) {
-			L.push('Pares (v, a): 20 × 8 = 160. Sem rosa: 11 (v + a = 13 ou 26). Com exatamente um rosa: 160 − 11 = 149.');
-			L.push('Casos favoráveis: 149 × 1 = 149. Casos possíveis: 20 × 12 × 8 = 1920.');
-			L.push('P = 149/1920 ≈ 0,0776.   Pelas fatias: 12 + 13 + 14 + 15 + 15 + 14 + 13 + 12 + 11 + 10 + 10 + 10 = 149.');
-		} else {
-			L.push('Com o rosa de 1 a 13, a soma percorre 13 números seguidos: há sempre exatamente um múltiplo de 13.');
-			L.push('Cada um dos 160 pares (v, a) tem um rosa favorável: 160 favoráveis em 20 × 13 × 8 = 2080.');
-			L.push('P = 160/2080 = 1/13, sejam quais forem os valores máximos do verde e do azul.');
-		}
-		L.forEach((t, i) => rot(t, 20, y + i * 30, COR.texto, 17));
+	function lado(ate) {
+		const X = 470;
+		let y = 56;
+		rot('A figura ABCD é um quadrado?', X, y, COR.texto, 19, p.LEFT, p.BOLD); y += 28;
+		rot(`passo ${ate + 1} de ${NPASSOS}`, X, y, COR.cinza, 15); y += 28;
+		const L = [['Só importam os lugares de A, B, C e D', COR.texto], ['(sequências de 4 vértices diferentes):', COR.texto], ['⁸A₄ = 8 × 7 × 6 × 5 = 1680 casos possíveis', COR.texto]];
+		if (ate >= 1) L.push(['', 0], ['Só há 2 quadrados: os de vértices alternados', COR.texto], ['(a azul e a verde, a tracejado).', COR.cinza]);
+		if (ate >= 2) L.push(['', 0], ['ABCD é quadrado se A, B, C, D seguem à volta', COR.texto], ['de um deles: quadrado (2) × lugar de A (4)', COR.texto], ['× sentido (2) = 16 casos favoráveis (em baixo).', COR.texto]);
+		for (const [t, c] of L) { if (c) rot(t, X, y, c, 16); y += t ? 22 : 10; }
+		if (ate >= 3) { y += 14; rot('P = 16/1680 = 1/105 ≈ 0,0095', X, y, COR.fim, 24, p.LEFT, p.BOLD); }
+	}
+
+	function ladoTodos() {
+		const X = 470;
+		let y = 56;
+		rot('Contando todos os rótulos', X, y, COR.texto, 19, p.LEFT, p.BOLD); y += 34;
+		const L = [['Casos possíveis: as 8 letras pelos 8 vértices,', COR.texto], ['8! = 40 320 rotulações.', COR.texto], ['', 0],
+			['Favoráveis: os 16 lugares de A, B, C, D e,', COR.texto], ['para cada um, as outras 4 letras nos 4 vértices', COR.texto], ['que sobram: 16 × 4! = 384.', COR.texto]];
+		for (const [t, c] of L) { if (c) rot(t, X, y, c, 16); y += t ? 22 : 10; }
+		y += 16;
+		rot('P = 384/40 320 = 1/105', X, y, COR.fim, 24, p.LEFT, p.BOLD); y += 32;
+		rot('(dá o mesmo: as letras E, F, G, H não contam)', X, y, COR.cinza, 14);
+	}
+
+	function miniaturas() {
+		const X0 = 470, Y0 = 400, D = 54, R = 20;
+		rot('Os 16 casos favoráveis (clica num):', X0, Y0 - 26, COR.cinza, 14);
+		FAV.forEach((q, i) => {
+			const cx = X0 + 24 + (i % 8) * D, cy = Y0 + 22 + Math.floor(i / 8) * (D + 18);
+			const atual = q.every((v, j) => rot8[v] === 'ABCD'[j]);
+			p.fill(atual ? [255, 237, 213] : 255); p.stroke(...(atual ? COR.sel : [170, 180, 196])); p.strokeWeight(atual ? 2.5 : 1.2);
+			p.beginShape(); for (let k = 0; k < 8; k++) { const v = vert(k, cx, cy, R); p.vertex(v.x, v.y); } p.endShape(p.CLOSE);
+			p.noFill(); p.stroke(...COR.sq[q[0] % 2]); p.strokeWeight(1.6);
+			p.beginShape(); for (const v of q) { const w = vert(v, cx, cy, R); p.vertex(w.x, w.y); } p.endShape(p.CLOSE);
+			const a = vert(q[0], cx, cy, R + 7);
+			rot('A', a.x, a.y, COR.abcd, 10, p.CENTER, p.BOLD);
+			const b = vert(q[1], cx, cy, R + 7); rot('B', b.x, b.y, COR.cinza, 10, p.CENTER, p.BOLD);
+			minis.push({ x: cx, y: cy, r: R, q });
+		});
 	}
 };
