@@ -5,7 +5,8 @@
    Só importam os lugares de A, B, C, D: ⁸A₄ = 1680. Favoráveis: quadrado (2) × lugar de A nesse quadrado (4) × sentido (2) = 16.
    P = 16/1680 = 1/105 (confirmado por força bruta). Caixa «Contando todos os rótulos»: 16 × 4! = 384 em 8! = 40 320 ⇒ 1/105.
    Caixa «Fixar o A» (pedido do utilizador, 2026-12-21; sem dizer «permutações circulares»): rodar não muda a resposta ⇒ A num vértice fixo,
-   7! = 5040 possíveis; B a dois vértices de A (2), C oposto (1), D (1), as outras 4! ⇒ 48 ⇒ 48/5040 = 1/105.
+   7! = 5040 possíveis; B a dois vértices de A (2), C oposto (1), D (1), as outras 4! ⇒ 48 ⇒ 48/5040 = 1/105; ou só com B, C, D:
+   2/⁷A₃ = 2/210; e, como curiosidade do 12.º ano, a forma da solução do CEMC 2/7 × 1/6 × 1/5.
    Animação: octógono com os rótulos; clicar num vértice e depois noutro troca os rótulos; «🎲 Rotular ao acaso»; «Rotular 10 000 vezes»
    (frequência relativa); a figura A → B → C → D → A desenhada a laranja, «é um quadrado ✓» ou não. Com a solução, os 2 quadrados,
    os 16 lugares favoráveis em miniatura (clicar põe essa rotulação) e as contas.
@@ -169,8 +170,13 @@ SKETCHES['cont-p15'] = function (p, controlos) {
 			['Favoráveis: B a dois vértices de A, de um lado', COR.texto], ['ou do outro (2); C no vértice oposto a A (1);', COR.texto],
 			['D no que falta do quadrado (1); E, F, G, H nos', COR.texto], ['outros 4 vértices (4! = 24): 2 × 24 = 48.', COR.texto]];
 		for (const [t, c] of L) { if (c) rot(t, X, y, c, 16); y += t ? 22 : 10; }
-		y += 16;
+		y += 14;
 		rot('P = 48/5040 = 1/105', X, y, COR.fim, 24, p.LEFT, p.BOLD); y += 30;
-		rot('(no octógono: os dois lugares possíveis de B e o de C)', X, y, COR.cinza, 14);
+		// só com B, C e D (pedido do utilizador, 2026-12-21) e a forma da solução do CEMC
+		rot('Ou só com B, C e D: ⁷A₃ = 7 × 6 × 5 = 210 lugares', X, y, COR.texto, 16); y += 22;
+		rot('possíveis e 2 favoráveis: P = 2/210 = 1/105.', X, y, COR.texto, 16); y += 28;
+		rot('No 12.º ano, como produto de probabilidades:', X, y, COR.cinza, 15); y += 22;
+		rot('2/7 × 1/6 × 1/5 = 2/210 = 1/105', X, y, COR.cinza, 16, p.LEFT, p.BOLD); y += 26;
+		rot('(no octógono: os dois lugares possíveis de B e o de C)', X, y, COR.cinza, 13);
 	}
 };
