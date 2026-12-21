@@ -10,9 +10,14 @@ from itertools import permutations
 # e responde True (é quadrado) ou False (não é).
 # ABCD é um quadrado se cada letra fica a 2 vértices
 # da seguinte, num sentido ou no outro.
-# x % 8 é o resto da divisão por 8: dá a volta ao
-# octógono (-2 % 8 = 6 e 9 % 8 = 1).
-# «in (2, 6)» pergunta se o valor é 2 ou 6.
+# (b - a) % 8 é o resto da divisão da diferença por 8:
+# dá de 0 a 7 e conta quantos vértices se anda, no sentido
+# dos ponteiros, para ir de A até B. Exemplos:
+#   A no 1, B no 3: (3 - 1) % 8 = 2 (2 para a frente)
+#   A no 7, B no 1: (1 - 7) % 8 = 2 (deu a volta)
+#   A no 3, B no 1: (1 - 3) % 8 = 6 (2 para trás)
+# «in (2, 6)» pergunta se o valor é 2 ou 6:
+# B a 2 vértices de A, para um lado ou para o outro.
 def e_quadrado(a, b, c, d):
     return ((b - a) % 8 in (2, 6) and (c - b) % 8 in (2, 6)
             and (d - c) % 8 in (2, 6) and (a - d) % 8 in (2, 6))
