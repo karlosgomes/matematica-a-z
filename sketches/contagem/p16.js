@@ -20,7 +20,7 @@ SKETCHES['cont-p16'] = function (p, controlos) {
 		plano: { 13: [240, 140, 30], 26: [176, 104, 216], 39: [224, 64, 60] },
 		vazia: [141, 162, 187], texto: [30, 41, 59], cinza: [100, 116, 139], grelha: [203, 213, 225], sel: [29, 78, 216]
 	};
-	let al = 0, sel = { v: 14, a: 5 }, slK, cxFatia, cxSoma, cxSol, itens = [];
+	let al = 0, sel = { v: 14, a: 5 }, slK, cxFatia, cxSoma, cxSol, cxSim, itens = [], sim, rSim = null;
 	const botoes = {};
 
 	p.setup = function () {
@@ -33,6 +33,13 @@ SKETCHES['cont-p16'] = function (p, controlos) {
 		for (const a of [1, 2, 3]) botoes[a] = UT.botao(p, controlos, `16.${a}`, () => escolher(al === a ? 0 : a), 'atalho');
 		UT.quebra(p, controlos);
 		cxSol = UT.caixa(p, controlos, 'Mostrar a solução', false);
+		UT.quebra(p, controlos);
+		// simulação visual (2026-12-23, pedido do utilizador; simulacao.js): caixa «Simulação» no lugar dos textos de baixo;
+		// cada experiência é uma camisola ao acaso (o par fica escolhido na tabela e o rosa marcado na tira)
+		cxSim = UT.caixa(p, controlos, 'Simulação', false);
+		sim = SIMULACAO(p, { caixa: { x: 20, y: 470, w: 880, h: 126 }, get P() { return al === 3 ? 1 / 13 : 149 / 1920; }, get Ptex() { return al === 3 ? '1/13 ≈ 0,077' : '149/1920 ≈ 0,078'; }, fMin: 0.2, nInicial: 100,
+			experiencia: () => { sel = { v: 1 + Math.floor(Math.random() * V), a: 1 + Math.floor(Math.random() * A) }; rSim = 1 + Math.floor(Math.random() * R()); return (sel.v + rSim + sel.a) % M === 0; } });
+		sim.botoes(controlos);
 		itens = [...controlos.closest('section').querySelectorAll('ul.condicoes li')];
 		escolher(0);
 		// clicar numa casa escolhe o par (v, a); o Reveal escala o slide, por isso converte-se pelo retângulo do canvas
@@ -40,7 +47,7 @@ SKETCHES['cont-p16'] = function (p, controlos) {
 		cv.addEventListener('pointerdown', e => {
 			const [x, y] = pos(e), c = casa(x, y);
 			if (!c) return;
-			sel = c; e.stopPropagation(); e.preventDefault(); p.redraw();
+			sel = c; rSim = null; e.stopPropagation(); e.preventDefault(); p.redraw();
 		});
 		cv.addEventListener('pointermove', e => { const [x, y] = pos(e); cv.style.cursor = casa(x, y) ? 'pointer' : 'default'; });
 		['touchstart', 'touchmove'].forEach(t => cv.addEventListener(t, e => e.stopPropagation(), { passive: true }));
@@ -68,9 +75,10 @@ SKETCHES['cont-p16'] = function (p, controlos) {
 
 	p.draw = function () {
 		p.background(255);
+		if (sim.passo() > 0 && !cxSim.checked()) cxSim.checked(true);
 		tabela();
 		tira();
-		textos();
+		if (cxSim.checked()) sim.desenha(sol() && al >= 2); else textos();
 	};
 
 	function tabela() {
@@ -108,6 +116,7 @@ SKETCHES['cont-p16'] = function (p, controlos) {
 			p.fill(...(bom ? COR.plano[s + r] : [255, 255, 255])); p.stroke(...COR.grelha); p.strokeWeight(1);
 			p.rect(x, SY, SC, SC);
 			if (fatia && r === k) { p.noFill(); p.stroke(...COR.rosa); p.strokeWeight(3); p.rect(x + 1.5, SY + 1.5, SC - 3, SC - 3); }
+			if (r === rSim) { p.noFill(); p.stroke(234, 88, 12); p.strokeWeight(4); p.rect(x - 2, SY - 2, SC + 4, SC + 4, 4); }   // o rosa sorteado
 			rot(r, x + SC / 2, SY + SC / 2 - 7, bom ? [255, 255, 255] : COR.rosa, 17, p.CENTER, p.BOLD);
 			rot(`${s + r}`, x + SC / 2, SY + SC / 2 + 11, bom ? [255, 255, 255] : COR.cinza, 12, p.CENTER);
 		}

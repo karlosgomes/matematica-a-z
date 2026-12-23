@@ -21,7 +21,7 @@ SKETCHES['cont-p5'] = function (p, controlos) {
 		{ m: 2, cor: 'd2', reta: 'y = 2x − 11', conta: 'y − 5 = 2(x − 8) ⇒ y = 2x − 11: x de 6 a 15 ⇒ 10, sem o P: 9' }
 	];
 	const NPASSOS = 5;      // 0: nada; 1–3: declives 0, 1, 2; 4: probabilidade
-	let passo = 0, Q = null, cxSol;
+	let passo = 0, Q = null, cxSol, sim;
 
 	const sx = x => X0 + x * K, sy = y => Y0 - y * K;
 	const pontosDe = m => { const r = []; for (let x = 1; x <= N; x++) { const y = P.y + m * (x - P.x); if (y >= 1 && y <= N && x !== P.x) r.push({ x, y }); } return r; };
@@ -33,6 +33,12 @@ SKETCHES['cont-p5'] = function (p, controlos) {
 		UT.botao(p, controlos, 'passo ▶', () => { passo = Math.min(NPASSOS - 1, passo + 1); }, 'atalho');
 		UT.quebra(p, controlos);
 		cxSol = UT.caixa(p, controlos, 'Mostrar a solução', false);
+		UT.quebra(p, controlos);
+		// simulação visual (2026-12-23, pedido do utilizador; simulacao.js): cada experiência é um Q ao acaso, que fica desenhado
+		sim = SIMULACAO(p, { caixa: { x: 600, y: 436, w: 312, h: 158 }, P: 44 / 399, Ptex: '44/399 ≈ 0,11', fMin: 0.3, nInicial: 100,
+			experiencia: () => { do { Q = { x: 1 + Math.floor(Math.random() * N), y: 1 + Math.floor(Math.random() * N) }; } while (Q.x === P.x && Q.y === P.y);
+				const dx = Q.x - P.x, dy = Q.y - P.y; return dx !== 0 && [0, 1, 2].includes(dy / dx); } });
+		sim.botoes(controlos);
 		cxSol.changed(() => { if (!cxSol.checked()) passo = 0; });
 		// clicar perto de um ponto da grelha escolhe Q (o Reveal escala o slide: converte-se pelo retângulo do canvas)
 		const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
@@ -65,11 +71,13 @@ SKETCHES['cont-p5'] = function (p, controlos) {
 		p.background(255);
 		const sol = cxSol.checked(), ate = sol ? passo : 0;
 		controlos.querySelectorAll('button').forEach(b => { if (/passo/.test(b.textContent)) b.disabled = !sol; });
+		sim.passo();
 		grelha();
 		for (let k = 1; k <= Math.min(ate, 3); k++) linha(DECL[k - 1], k === ate);
 		if (Q) segmentoQ();
 		pontoP();
 		lado(sol, ate);
+		sim.desenha(sol);
 	};
 
 	function grelha() {

@@ -57,7 +57,8 @@ window.SIMULACAO = function (p, cfg) {
 		fMax = Math.min(1, fMax * 1.1);
 		const sx = n => X0 + n / nMax * Wg, sy = f => Y0 - Math.min(f, fMax) / fMax * Hg;
 		// título com os contadores
-		rot(`experiências: ${fmtN(S.n)} · sucessos: ${fmtN(S.ok)} · frequência relativa: ${S.n ? UT.fmt(S.ok / S.n, 4) : '—'}`, x, y + 8, COR.texto, 14);
+		const fr = S.n ? UT.fmt(S.ok / S.n, 4) : '—';
+		rot(w >= 420 ? `experiências: ${fmtN(S.n)} · sucessos: ${fmtN(S.ok)} · frequência relativa: ${fr}` : `n = ${fmtN(S.n)} · sucessos: ${fmtN(S.ok)} · freq. relativa: ${fr}`, x, y + 8, COR.texto, 14);
 		// eixos e marcas
 		p.stroke(...COR.claro); p.strokeWeight(1);
 		const pf = passoBonito(fMax, 4), pn = passoBonito(nMax, 5);

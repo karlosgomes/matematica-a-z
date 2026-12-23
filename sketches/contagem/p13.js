@@ -15,7 +15,7 @@ SKETCHES['cont-p13'] = function (p, controlos) {
 	};
 	const NUMS = []; for (let n = 100; n < 1000; n++) { const c = Math.floor(n / 100), d = Math.floor(n / 10) % 10, u = n % 10; if (c + d + u === 9) NUMS.push([c, d, u]); }
 	const NPASSOS = 5;     // 0: c − 1; 1: bolas e separadores; 2: ¹⁰C₂; 3: nenhum passa de 9 (grelha); 4: P
-	let passo = 0, cxSol, cxCasos, dig = [3, 2, 4], celulas = [];
+	let passo = 0, cxSol, cxCasos, dig = [3, 2, 4], celulas = [], sim, vinnie = null;
 
 	const DX0 = 60, DY = 70, DW = 90, DH = 110, DG = 20;
 	const dx = i => DX0 + i * (DW + DG);
@@ -35,6 +35,12 @@ SKETCHES['cont-p13'] = function (p, controlos) {
 		UT.botao(p, controlos, 'passo ▶', () => { passo = Math.min(NPASSOS - 1, passo + 1); }, 'atalho');
 		cxSol = UT.caixa(p, controlos, 'Mostrar a solução', false);
 		cxCasos = UT.caixa(p, controlos, 'Resolução por casos', false);
+		UT.quebra(p, controlos);
+		// simulação visual (2026-12-23, pedido do utilizador; simulacao.js): o número de Ayumi é o que está em cima;
+		// em cada experiência, Vinnie escreve ao acaso um dos 45 números de soma 9
+		sim = SIMULACAO(p, { caixa: { x: 22, y: 418, w: 430, h: 176 }, P: 1 / 45, Ptex: '1/45 ≈ 0,022', fMin: 0.06, nInicial: 100,
+			experiencia: () => { vinnie = NUMS[Math.floor(Math.random() * NUMS.length)]; return valido() && vinnie.join('') === dig.join(''); } });
+		sim.botoes(controlos);
 		cxSol.changed(() => { if (!cxSol.checked()) passo = 0; else cxCasos.checked(false); });
 		cxCasos.changed(() => { if (cxCasos.checked()) { cxSol.checked(false); passo = 0; } });
 		const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
@@ -73,11 +79,17 @@ SKETCHES['cont-p13'] = function (p, controlos) {
 		const sol = cxSol.checked(), casos = cxCasos.checked(), ate = sol ? passo : 0;
 		controlos.querySelectorAll('button').forEach(b => { if (/passo/.test(b.textContent)) b.disabled = !sol; });
 		celulas = [];
+		sim.passo();
 		algarismos();
 		if (filaVisivel()) desenhaFila();
 		else rot('Muda os algarismos com as setas ▲ ▼ ou escolhe um número ao acaso.', DX0, FY, COR.cinza, 16);
 		if (sol) lado(ate); else if (casos) ladoCasos(); else rot('Quantos números de três algarismos têm soma 9?', 470, 60, COR.texto, 19, p.LEFT, p.BOLD);
 		if ((sol && ate >= 3) || casos) grelha(casos);
+		else {          // sem a grelha dos 45, a simulação por baixo
+			sim.desenha(sol);
+			const t = !valido() ? 'O número de Ayumi (em cima) tem de ter soma 9.' : vinnie ? `Vinnie escreveu ${vinnie.join('')}` + (vinnie.join('') === dig.join('') ? ' — acertou!' : '') : '';
+			if (t) rot(t, 470, 440, valido() ? [124, 58, 237] : [190, 24, 93], 16, p.LEFT, p.BOLD);
+		}
 	};
 
 	function algarismos() {

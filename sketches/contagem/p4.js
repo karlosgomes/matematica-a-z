@@ -10,6 +10,8 @@
    com «Mostrar a solução», «◀ passo / passo ▶» mostra os quatro casos (clicar num caso põe um exemplo na camisola).
    ===================================================================== */
 SKETCHES['cont-p4'] = function (p, controlos) {
+	// simulação visual (2026-12-23, pedido do utilizador; simulacao.js): cada experiência é uma camisola ao acaso, que fica desenhada
+	let sim;
 	const W = 920, H = 600;
 	const COR = {
 		texto: [30, 41, 59], cinza: [100, 116, 139], tecido: [250, 250, 248], linha: [110, 110, 110],
@@ -47,6 +49,10 @@ SKETCHES['cont-p4'] = function (p, controlos) {
 		UT.botao(p, controlos, '◀ passo', () => { passo = Math.max(0, passo - 1); }, 'atalho');
 		UT.botao(p, controlos, 'passo ▶', () => { passo = Math.min(NPASSOS - 1, passo + 1); }, 'atalho');
 		cxSol = UT.caixa(p, controlos, 'Mostrar a solução', false);
+		UT.quebra(p, controlos);
+		sim = SIMULACAO(p, { caixa: { x: 22, y: 474, w: 455, h: 122 }, P: 3 / 220, Ptex: '3/220 ≈ 0,014', fMin: 0.04, nInicial: 100,
+			experiencia: () => { num = [1 + Math.floor(Math.random() * 22), 1 + Math.floor(Math.random() * 15), 1 + Math.floor(Math.random() * 10)]; return num.filter(v => v === 5).length >= 2; } });
+		sim.botoes(controlos);
 		cxSol.changed(() => { if (!cxSol.checked()) passo = 0; });
 		const pos = e => { const r = cv.getBoundingClientRect(); return [(e.clientX - r.left) * W / r.width, (e.clientY - r.top) * H / r.height]; };
 		const alvo = (x, y) => {
@@ -78,9 +84,11 @@ SKETCHES['cont-p4'] = function (p, controlos) {
 		p.background(255);
 		const sol = cxSol.checked(), ate = sol ? passo : 0;
 		controlos.querySelectorAll('button').forEach(b => { if (/passo/.test(b.textContent)) b.disabled = !sol; });
+		sim.passo();
 		camisola();
 		resumo();
 		lado(sol, ate);
+		sim.desenha(sol);
 	};
 
 	function camisola() {
@@ -121,7 +129,7 @@ SKETCHES['cont-p4'] = function (p, controlos) {
 		const n5 = num.filter(v => v === 5).length, ok = n5 >= 2;
 		rot(`números iguais a 5: ${n5}`, 60, 420, COR.texto, 22);
 		rot(ok ? 'pelo menos dois ✓' : 'menos de dois', 280, 420, ok ? COR.sim : COR.nao, 22, p.LEFT, p.BOLD);
-		rot('Muda os números com as setas ▲ ▼.', 60, 458, COR.cinza, 16);
+		rot('Muda os números com as setas ▲ ▼ ou simula camisolas ao acaso.', 60, 450, COR.cinza, 15);
 	}
 
 	function caixinha(x, y, i, cinco, real) {
