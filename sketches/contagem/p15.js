@@ -7,8 +7,9 @@
    Caixa «Fixar o A» (pedido do utilizador, 2026-12-21; sem dizer «permutações circulares»): rodar não muda a resposta ⇒ A num vértice fixo,
    7! = 5040 possíveis; B a dois vértices de A (2), C oposto (1), D (1), as outras 4! ⇒ 48 ⇒ 48/5040 = 1/105; ou só com B, C, D:
    2/⁷A₃ = 2/210; e, como curiosidade do 12.º ano, a forma da solução do CEMC 2/7 × 1/6 × 1/5.
-   Animação: octógono com os rótulos; clicar num vértice e depois noutro troca os rótulos; «🎲 Rotular ao acaso»; «Rotular 10 000 vezes»
-   (frequência relativa); a figura A → B → C → D → A desenhada a laranja, «é um quadrado ✓» ou não. Com a solução, os 2 quadrados,
+   Animação: octógono com os rótulos; clicar num vértice e depois noutro troca os rótulos; «🎲 Rotular ao acaso»; simulação visual
+   (`simulacao.js`, 2026-12-23, pedido do utilizador: ▶ Simular, velocidade, Recomeçar; cada rotulação aparece no octógono e o gráfico
+   da frequência relativa converge para 1/105, cuja reta aparece com qualquer das resoluções); a figura A → B → C → D → A desenhada a laranja, «é um quadrado ✓» ou não. Com a solução, os 2 quadrados,
    os 16 lugares favoráveis em miniatura (clicar põe essa rotulação) e as contas.
    ===================================================================== */
 SKETCHES['cont-p15'] = function (p, controlos) {
@@ -19,9 +20,9 @@ SKETCHES['cont-p15'] = function (p, controlos) {
 	};
 	const LET = 'ABCDEFGH';
 	const NPASSOS = 4;     // 0: casos possíveis ⁸A₄; 1: os 2 quadrados; 2: 16 favoráveis; 3: P
-	let passo = 0, cxSol, cxTodos, cxFixo, rot8 = [...'ABCDEFGH'], escolhido = -1, sim = 0, simOk = 0, minis = [];
+	let passo = 0, cxSol, cxTodos, cxFixo, rot8 = [...'ABCDEFGH'], escolhido = -1, minis = [], sim;
 	// rot8[k] = letra no vértice k (0 = em cima à esquerda, sentido dos ponteiros do relógio)
-	const OX = 220, OY = 230, OR = 150;
+	const OX = 220, OY = 200, OR = 132;
 	const vert = (k, cx = OX, cy = OY, r = OR) => { const a = (112.5 - 45 * k) * Math.PI / 180; return { x: cx + r * Math.cos(a), y: cy - r * Math.sin(a) }; };
 	const lugar = (letra, rr = rot8) => rr.indexOf(letra);
 	const eQuadrado = (rr = rot8) => {
@@ -36,8 +37,10 @@ SKETCHES['cont-p15'] = function (p, controlos) {
 		const cv = p.createCanvas(W, H).elt;
 		p.textFont('Source Sans Pro');
 		UT.botao(p, controlos, '🎲 Rotular ao acaso', () => { rot8 = baralha(); escolhido = -1; }, 'atalho');
-		UT.botao(p, controlos, 'Rotular 10 000 vezes', () => { for (let i = 0; i < 10000; i++) { sim++; if (eQuadrado(baralha())) simOk++; } }, 'atalho');
-		UT.botao(p, controlos, 'Recomeçar', () => { sim = 0; simOk = 0; rot8 = [...'ABCDEFGH']; escolhido = -1; }, 'atalho');
+		// simulação visual: cada experiência é uma rotulação ao acaso, que fica no octógono
+		sim = SIMULACAO(p, { caixa: { x: 22, y: 438, w: 430, h: 156 }, P: 1 / 105, Ptex: '1/105 ≈ 0,0095', fMin: 0.03, nInicial: 100,
+			experiencia: () => { rot8 = baralha(); return eQuadrado(); } });
+		sim.botoes(controlos);
 		UT.quebra(p, controlos);
 		UT.botao(p, controlos, '◀ passo', () => { passo = Math.max(0, passo - 1); }, 'atalho');
 		UT.botao(p, controlos, 'passo ▶', () => { passo = Math.min(NPASSOS - 1, passo + 1); }, 'atalho');
@@ -78,6 +81,7 @@ SKETCHES['cont-p15'] = function (p, controlos) {
 		const sol = cxSol.checked(), todos = cxTodos.checked(), ate = sol ? passo : -1;
 		controlos.querySelectorAll('button').forEach(b => { if (/passo/.test(b.textContent)) b.disabled = !sol; });
 		minis = [];
+		if (sim.passo() > 0) escolhido = -1;
 		octogono(ate);
 		estado();
 		if (cxFixo.checked()) fixo();
@@ -106,10 +110,10 @@ SKETCHES['cont-p15'] = function (p, controlos) {
 
 	function estado() {
 		const ok = eQuadrado();
-		rot('A → B → C → D → A:', 30, 440, COR.texto, 18);
-		rot(ok ? 'é um quadrado ✓' : 'não é um quadrado', 200, 440, ok ? COR.sim : COR.nao, 18, p.LEFT, p.BOLD);
-		rot(escolhido < 0 ? 'Clica num vértice e depois noutro para trocar os rótulos.' : 'Agora clica no vértice com que queres trocar.', 30, 470, COR.cinza, 15);
-		if (sim) rot(`rotulações ao acaso: ${sim.toLocaleString('pt-PT')} · quadrados: ${simOk} · frequência relativa ${UT.fmt(simOk / sim, 4)}`, 30, 500, COR.texto, 15);
+		rot('A → B → C → D → A:', 30, 385, COR.texto, 17);
+		rot(ok ? 'é um quadrado ✓' : 'não é um quadrado', 190, 385, ok ? COR.sim : COR.nao, 17, p.LEFT, p.BOLD);
+		rot(escolhido < 0 ? 'Clica num vértice e depois noutro para trocar os rótulos.' : 'Agora clica no vértice com que queres trocar.', 30, 408, COR.cinza, 14);
+		sim.desenha(cxSol.checked() || cxTodos.checked() || cxFixo.checked());
 	}
 
 	function lado(ate) {
