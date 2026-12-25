@@ -58,6 +58,9 @@
 /* índice da capa: os tópicos lado a lado, para a tabela dos atalhos continuar à vista com mais capítulos (2026-12-18, pedido do utilizador) */
 .reveal .capa .indice { display: flex; flex-wrap: wrap; justify-content: flex-start; gap: 0 56px; width: 1400px; }   /* em linha, a começar à esquerda, nunca centrados */
 .reveal .capa .indice .topico { margin-bottom: 20px; }
+/* letra do índice e das aberturas de capítulo igual nos dois livros, pela mais pequena (2026-12-25, pedido do utilizador): tópico 30px, links 24px, «Índice» 39px, «Capítulo n» 32,3px, nome do capítulo 78px */
+.reveal .capa .indice { font-size: 24px; line-height: 1.6; }
+.reveal .capa .indice .nome-topico { font-size: 30px; }
 .reveal .indice ul, .reveal .indice ol { display: block; margin-left: 1.4em; }
 /* lista de problemas em duas colunas (quando já não cabe numa) */
 .reveal .indice.largo { width: 1500px; font-size: 0.8em; line-height: 1.45; }
@@ -67,8 +70,8 @@
 
 /* ---------- abertura de capítulo: nome do capítulo ao centro (entre capítulos, pedido do utilizador 2026-11-15) ---------- */
 .reveal .slides section.capitulo { display: flex !important; flex-direction: column; align-items: center; justify-content: center; height: 100%; }
-.reveal .capitulo .num-capitulo { margin: 0 0 18px; font-size: 1.1em; color: #64748b; letter-spacing: 0.08em; text-transform: uppercase; }
-.reveal .capitulo h2 { margin: 0; padding-bottom: 22px; font-size: 2.6em; color: #111; border-bottom: 5px solid #1d4ed8; }
+.reveal .capitulo .num-capitulo { margin: 0 0 18px; font-size: 32.3px; color: #64748b; letter-spacing: 0.08em; text-transform: uppercase; }
+.reveal .capitulo h2 { margin: 0; padding-bottom: 22px; font-size: 2.6em; color: #111; border-bottom: 5px solid #1d4ed8; }   /* 2,6em = 78px */
 
 /* ---------- slide de problema / resumo ---------- */
 .reveal h4 { margin: 0 0 16px; color: #1d4ed8; text-align: left; }
