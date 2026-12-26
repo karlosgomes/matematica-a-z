@@ -9,8 +9,9 @@
      - na solução, escreve em cada ponto o número de caminhos mais curtos de A até lá
        (soma dos números dos pontos de onde se pode vir), camada a camada (distância a A).
    cfg = { W, H, nos: {id: [x, y]}, arestas: [[a, b]] ou [[a, b, {cx, cy, r, a1, a2}]] (arco de a1 a a2, sentido
-           do canvas), A, B, proibidos: [ids], obrigatorio: id, rotulos: {id: [texto, dx, dy]}, unidade, raio }
-   Devolve { D, dA, num, fora, camada, desenha(ate, opc), estado(x, y), ligar(cv), recomecar(), achados }.
+           do canvas) ou [[a, b, null, peso]] (aresta com comprimento peso; por omissão 1; Problema 19),
+           A, B, proibidos: [ids], obrigatorio: id, rotulos: {id: [texto, dx, dy]}, unidade, raio }
+   Devolve { D, dA, num, fora, camada, ids, desenha(ate, opc), estado(x, y), ligar(cv), recomecar(), achados }.
    ===================================================================== */
 function CAMINHOS(p, cfg) {
 	const COR = {
@@ -19,16 +20,25 @@ function CAMINHOS(p, cfg) {
 	};
 	const ids = Object.keys(cfg.nos);
 	const viz = {}; ids.forEach(v => viz[v] = []);
-	const arestas = cfg.arestas.map(([a, b, arco]) => ({ a, b, arco }));
+	const arestas = cfg.arestas.map(([a, b, arco, peso]) => ({ a, b, arco, peso: peso || 1 }));
 	arestas.forEach(e => { viz[e.a].push(e.b); viz[e.b].push(e.a); });
 	const chave = (u, v) => u < v ? u + '|' + v : v + '|' + u;
 	const porPar = {}; arestas.forEach(e => porPar[chave(e.a, e.b)] = e);
 
-	// distâncias (em arestas) a A e a B, na rede toda
-	const bfs = s => { const d = { [s]: 0 }, q = [s]; while (q.length) { const u = q.shift(); for (const v of viz[u]) if (!(v in d)) { d[v] = d[u] + 1; q.push(v); } } return d; };
+	const peso = (u, v) => porPar[chave(u, v)].peso;
+	// distâncias (soma dos pesos; sem pesos, número de arestas) a A e a B, na rede toda
+	const bfs = s => {
+		const d = { [s]: 0 }, feito = new Set();
+		for (;;) {
+			let u = null; for (const v in d) if (!feito.has(v) && (u === null || d[v] < d[u])) u = v;
+			if (u === null) return d;
+			feito.add(u);
+			for (const v of viz[u]) { const nd = d[u] + peso(u, v); if (!(v in d) || nd < d[v]) d[v] = nd; }
+		}
+	};
 	const dA = bfs(cfg.A), dB = bfs(cfg.B), D = dA[cfg.B];
 	const naRota = v => dA[v] + dB[v] === D;
-	const frente = (u, v) => naRota(u) && naRota(v) && dA[v] === dA[u] + 1;   // passo que mantém o caminho mais curto
+	const frente = (u, v) => naRota(u) && naRota(v) && dA[v] === dA[u] + peso(u, v);   // passo que mantém o caminho mais curto
 
 	// pontos que não contam na solução: fora dos caminhos mais curtos, proibidos, ou que não passam pelo obrigatório
 	const proib = new Set(cfg.proibidos || []);
@@ -84,7 +94,9 @@ function CAMINHOS(p, cfg) {
 	}
 
 	// ate: −1 sem números; k ⇒ números dos pontos a distância ≤ k de A (a camada k a laranja)
+	// opc.visivel(v): em vez de ate, diz que números se escrevem; opc.cor(v): cor da caixa (em vez de laranja/preto)
 	function desenha(ate = -1, opc = {}) {
+		const ve = v => opc.visivel ? opc.visivel(v) : dA[v] <= ate;
 		const sol = ate >= 0;
 		p.strokeCap(p.ROUND);
 		for (const e of arestas) {
@@ -101,7 +113,7 @@ function CAMINHOS(p, cfg) {
 		// pontos
 		for (const v of ids) {
 			const [x, y] = cfg.nos[v];
-			if (sol && v in num && dA[v] <= ate) continue;
+			if (sol && v in num && ve(v)) continue;
 			const noCam = cam.includes(v);
 			p.stroke(255); p.strokeWeight(1.5);
 			p.fill(...(proib.has(v) ? COR.nao : noCam ? COR.cam : sol && fora.has(v) ? COR.claro : COR.rede));
@@ -111,9 +123,9 @@ function CAMINHOS(p, cfg) {
 		p.noFill(); p.stroke(...(curto && !mau ? COR.cam : COR.nao)); p.strokeWeight(2.5); p.circle(ux, uy, 24);
 		// números da solução
 		if (sol) for (const v of ids) {
-			if (!(v in num) || dA[v] > ate) continue;
+			if (!(v in num) || !ve(v)) continue;
 			const [x, y] = cfg.nos[v], n = num[v], txt = String(n);
-			const c = proib.has(v) ? COR.nao : v === cfg.B ? COR.sim : dA[v] === ate && !opc.semLaranja ? COR.novo : COR.texto;
+			const c = opc.cor ? opc.cor(v) : proib.has(v) ? COR.nao : v === cfg.B ? COR.sim : dA[v] === ate && !opc.semLaranja ? COR.novo : COR.texto;
 			p.textSize(17); p.textStyle(p.BOLD);
 			const w = Math.max(26, p.textWidth(txt) + 12);
 			p.stroke(...c); p.strokeWeight(v === cfg.B || v === cfg.obrigatorio ? 2.5 : 1.5); p.fill(255);
@@ -128,7 +140,8 @@ function CAMINHOS(p, cfg) {
 	}
 
 	function estado(x, y) {
-		const a = analisa(), n = cam.length - 1, un = cfg.unidade || ['passo', 'passos'];
+		const a = analisa(), un = cfg.unidade || ['passo', 'passos'];
+		let n = 0; for (let i = 1; i < cam.length; i++) n += peso(cam[i - 1], cam[i]);
 		let msg, c = COR.cinza;
 		if (a.mau) { msg = `O caminho passa por ${cfg.rotulos[a.mau][0]}: não pode ser.`; c = COR.nao; }
 		else if (!a.curto) { msg = 'Assim já não é o caminho mais curto.'; c = COR.nao; }
@@ -169,7 +182,7 @@ function CAMINHOS(p, cfg) {
 	}
 
 	return {
-		COR, D, dA, num, fora, rot, paragrafo, desenha, estado, ligar, achados,
+		COR, D, dA, num, fora, ids, rot, paragrafo, desenha, estado, ligar, achados,
 		recomecar() { cam = [cfg.A]; },
 		esquecer() { achados.clear(); },
 		camada: k => ids.filter(v => v in num && dA[v] === k)
