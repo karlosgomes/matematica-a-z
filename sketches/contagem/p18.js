@@ -1,6 +1,6 @@
 /* =====================================================================
    Contagem — Problema 18 — Passeio pelos círculos
-   (Coreia do Sul, prova de acesso ao ensino superior, 2009 — n.º 20 do capítulo «Permutações e combinações»
+   (prova de acesso ao ensino superior, 2009 — n.º 20 do capítulo «Permutações e combinações»
    de coreanos/Probabilidades_muitos_variaveis_aleatorias.pdf, #5144; pedido do utilizador, 2026-12-26)
    Oito circunferências de raio r (2 filas de 4), tangentes umas às outras, num relvado retangular; A = ponto mais à
    esquerda da circunferência de baixo à esquerda, B = ponto mais à direita da de cima à direita.

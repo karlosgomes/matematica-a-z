@@ -1,6 +1,6 @@
 /* =====================================================================
    Contagem — Problema 16 — Ruas em quadrícula
-   (Coreia do Sul, prova de acesso ao ensino superior, 2018 — n.º 21 do capítulo «Permutações e combinações»
+   (prova de acesso ao ensino superior, 2018 — n.º 21 do capítulo «Permutações e combinações»
    de coreanos/Probabilidades_muitos_variaveis_aleatorias.pdf, #1700; pedido do utilizador, 2026-12-26)
    Quadrícula 5 × 3, A(0, 0), P(2, 2), B(5, 3): caminhos mais curtos de A a B que passam por P.
    De A a P: ⁴C₂ = 6; de P a B: ⁴C₁ = 4; 6 × 4 = 24 (confirmado por contagem em Python).

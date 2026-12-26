@@ -1,6 +1,6 @@
 /* =====================================================================
    Contagem — Problema 17 — Ruas em ziguezague
-   (Coreia do Sul, prova de acesso ao ensino superior, 2013 — n.º 13 do capítulo «Permutações e combinações»
+   (prova de acesso ao ensino superior, 2013 — n.º 13 do capítulo «Permutações e combinações»
    de coreanos/Probabilidades_muitos_variaveis_aleatorias.pdf, #1188; pedido do utilizador, 2026-12-26)
    Rede de losangos em V invertido + V: em coordenadas (a, b) da rede (a ↘, b ↗), três faixas de quadrados
    a ∈ [0, 4] × b ∈ [0, 1], a ∈ [3, 4] × b ∈ [0, 4], a ∈ [3, 6] × b ∈ [3, 4]; A = (0, 0), C = (4, 0), D = (4, 4),
