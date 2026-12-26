@@ -22,7 +22,16 @@ SKETCHES['cont-p16'] = function (p, controlos) {
 		unidade: ['rua', 'ruas']
 	});
 	const NPASSOS = C.D + 2;
-	let passo = 0, cxSol, cxComb;
+	let passo = 0, cxSol, cxComb, sim, ultimo = null;
+	// simulação (2026-12-26, pedido do utilizador): um caminho mais curto ao acaso — as 8 ruas (5 → e 3 ↑) baralhadas,
+	// os ⁸C₃ = 56 caminhos igualmente prováveis; sucesso se passar por P (2 ↑ nas 4 primeiras); P = 24/56 = 3/7.
+	function caminhoAoAcaso() {
+		const m = ['d', 'd', 'd', 'd', 'd', 'c', 'c', 'c'];
+		for (let i = m.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [m[i], m[j]] = [m[j], m[i]]; }
+		const ok = m.slice(0, 4).filter(x => x === 'c').length === 2;
+		ultimo = { m, ok };
+		return ok;
+	}
 
 	p.setup = function () {
 		const cv = p.createCanvas(W, H).elt;
@@ -36,6 +45,9 @@ SKETCHES['cont-p16'] = function (p, controlos) {
 		cxComb = UT.caixa(p, controlos, 'Resolução com combinações', false);
 		cxSol.changed(() => { passo = 0; if (cxSol.checked()) cxComb.checked(false); });
 		cxComb.changed(() => { if (cxComb.checked()) { cxSol.checked(false); passo = 0; } });
+		UT.quebra(p, controlos);
+		sim = SIMULACAO(p, { caixa: { x: 20, y: 452, w: 480, h: 140 }, P: 24 / 56, Ptex: '24/56 = 3/7 ≈ 0,43', fMin: 0.6, nInicial: 100, experiencia: caminhoAoAcaso });
+		sim.botoes(controlos);
 		C.ligar(cv);
 	};
 
@@ -47,7 +59,16 @@ SKETCHES['cont-p16'] = function (p, controlos) {
 		const emA = (u, v) => [u, v].every(w => { const [i, j] = w.split(',').map(Number); return i <= 2 && j <= 2; });
 		const emB = (u, v) => [u, v].every(w => { const [i, j] = w.split(',').map(Number); return i >= 2 && j >= 2; });
 		C.desenha(ate, comb ? { realce: (u, v) => emA(u, v) ? [253, 215, 170] : emB(u, v) ? [221, 214, 254] : null } : {});
-		C.estado(40, 410);
+		sim.passo();
+		if (ultimo && sim.n > 0) {        // o último caminho sorteado, por cima (verde se passou por P)
+			let i = 0, j = 0;
+			p.noFill(); p.stroke(...(ultimo.ok ? [22, 140, 40, 170] : [234, 88, 12, 170])); p.strokeWeight(5);
+			p.beginShape(); p.vertex(X0, Y0);
+			for (const d of ultimo.m) { if (d === 'd') i++; else j++; p.vertex(X0 + S * i, Y0 - S * j); }
+			p.endShape();
+		}
+		C.estado(40, 382);
+		sim.desenha(sol || comb);
 		lado(sol, comb, ate);
 	};
 
@@ -63,7 +84,14 @@ SKETCHES['cont-p16'] = function (p, controlos) {
 			C.rot('6 × 4 = 24 caminhos', X, y + 22, C.COR.cam, 26, p.LEFT, p.BOLD);
 			return;
 		}
-		if (!sol) return;
+		if (!sol) {
+			if (sim.n > 0) {
+				y = Math.max(y, 400);
+				y = C.paragrafo('Simulação: cada experiência é um caminho mais curto de A a B ao acaso (verde se passa por P). Há ⁸C₃ = 56, todos igualmente prováveis.', X, y, L, C.COR.cinza, 15);
+				C.rot(`Por P passam cerca de 56 × ${UT.fmt(sim.ok / sim.n, 3)} ≈ ${UT.fmt(56 * sim.ok / sim.n, 1)} caminhos.`, X, y + 8, C.COR.texto, 16, p.LEFT, p.BOLD);
+			}
+			return;
+		}
 		C.rot(`passo ${passo + 1} de ${NPASSOS}`, X, y, C.COR.cinza, 15, p.LEFT); y += 28;
 		y = C.paragrafo('O caminho mais curto tem 8 ruas: 5 para a direita e 3 para cima, sem nunca voltar para trás.', X, y, L);
 		y = C.paragrafo('Em cada cruzamento escreve-se de quantas maneiras lá se chega: a soma do número do cruzamento à esquerda com o do cruzamento de baixo.', X, y + 4, L);
